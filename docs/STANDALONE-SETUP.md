@@ -26,7 +26,18 @@ Tippe oben auf die Titelleiste. Unter **Konto wechseln / abmelden** gibt es zwei
 
 Nach einem erfolgreichen Login sollte in den Einstellungen **Anmeldung gespeichert** stehen. Nach einem Neustart verbindet sich DeskJockey mit dem WLAN und synchronisiert seine Uhr über 0.pool.ntp.org, 1.pool.ntp.org und 2.pool.ntp.org. Anschließend erneuert er die Sitzung und lädt die Limits. Bei **Speicherfehler** die Sitzung vor dem Ausschalten prüfen. Eine widerrufene oder abgelaufene Anmeldung kann einen neuen Gerätecode erfordern. Erneutes Speichern der WLAN-Konfiguration meldet das Konto ab.
 
-Vertikal wischen wechselt das Design der aktuellen Seite, horizontal wischen zwischen Codex und Fokus. Die untere Schaltfläche links öffnet Credits, rechts Reset-Guthaben. In der Retroansicht öffnet die gesamte blaue Titelleiste die Einstellungen. Die Fenster-Symbole gehören zum Design.
+## Vier Seiten bedienen
+
+Wische nach links für die nächste und nach rechts für die vorige Seite. Von den Limits kommst du mit einem Wisch nach rechts direkt zur Übersicht.
+
+- **Limits** zeigt den Rest für fünf Stunden und die Woche. Bei Retro beginnt die Skala links mit Rot und geht über Orange und Gelb nach Grün. Links unten öffnest du die Credits, rechts das Reset-Guthaben.
+- **Fokus** bietet 25 oder 50 Minuten. Der Timer läuft weiter, während du auf einer anderen Seite bist.
+- **Uhr** zeigt Ortszeit und Datum für Berlin einschließlich Sommerzeit. Vor der ersten Synchronisation bleiben die Uhrzeit und das Datum offen.
+- **Übersicht** zeigt die Uhr links, Fokus rechts und die zwei Limitwerte darunter. Tippe auf einen Bereich, um die Details zu öffnen. Der Timer ändert dabei seinen Zustand nicht.
+
+Vertikal wischen wechselt zwischen Mint, Retro, Signal, Papier und Orbit. Das Gerät merkt sich das Design pro Seite. Über die Titelleiste und **Fuer alle** oben rechts überträgst du es auf alle Seiten. Bei **Alle Seiten** verwenden sie bereits dasselbe Design. Das Gerät speichert die letzte Seite und die Designs nach etwa 1,5 Sekunden. In der Retroansicht öffnet die gesamte blaue Titelleiste die Einstellungen. Die Fenster-Symbole gehören zum Design.
+
+[Displayvorschau mit Beispielwerten](display-preview.png)
 
 ## Optionale Bridge
 

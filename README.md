@@ -2,7 +2,7 @@
 
 **[Einrichten per QR-Code](docs/STANDALONE-SETUP.md)** mit der Standalone-Firmware. Bei gespeichertem WLAN am Display „QR-Code anzeigen“ antippen und die Anmeldung im Browser bei OpenAI bestätigen. Der ESP32 lädt die Limits direkt über WLAN. Auch zur Einrichtung ist keine PC-Software nötig. Die Anmeldung wird verschlüsselt gespeichert. Ein Tipp auf die Titelleiste öffnet die Einstellungen mit Kontowechsel und Abmeldung.
 
-DeskJockey ist ein eigenständiges Schreibtisch-Gadget mit 2,8-Zoll-Touchscreen, zwei Anzeige-Themes und lokalem Fokus-Timer. Codex-Kontoreserven sind die erste Integration. Kein Chatclient, keine Guthaben-Einlösung. Standardhostname: **deskjockey.local**.
+DeskJockey ist ein eigenständiges Schreibtisch-Gadget mit 2,8-Zoll-Touchscreen, vier Seiten, fünf Designs und lokalem Fokus-Timer. Codex-Kontoreserven sind die erste Integration. Kein Chatclient, keine Guthaben-Einlösung. Standardhostname: **deskjockey.local**.
 
 Komponenten: **deskjockey-firmware** (`firmware/`), **deskjockey-bridge** (`bridge/`), perspektivisch **deskjockey-agent**. Repositoryname: `deskjockey`; der vorgegebene lokale Ordner heißt `DeskJockey`.
 
@@ -11,6 +11,14 @@ Verbindliche Grundlage: [Auftrag](Codex-Desk-Display-Taskpaket.md) mit den Namen
 ## Standalone und Webeinrichtung
 
 Auf ausdrücklichen Nutzerwunsch gibt es zusätzlich einen **experimentellen Direktmodus ohne laufende Bridge** mit lokaler HTTPS-Weboberfläche unter **https://deskjockey.local**. WLAN-Ersteinrichtung erfolgt über ein temporäres, geschütztes Setup-WLAN und https://192.168.4.1. Anmeldung startet am Display oder auf der Geräte-Webseite und wird bei OpenAI bestätigt; das Gerät erneuert eine gespeicherte Anmeldung nach Stromverlust selbstständig. [Einrichtungsanleitung](docs/STANDALONE-SETUP.md) · [verbindliche Architekturänderung](docs/ARCHITECTURE-UPDATE.md). Dieser Abschnitt ersetzt die frühere Aussage, dass Live-Daten grundsätzlich eine Bridge benötigen.
+
+## Seiten und Designs
+
+Die Übersicht zeigt die Uhr mit Datum, den Fokus-Timer und beide Kontoreserven. Tippe auf einen Bereich, um die zugehörige Seite zu öffnen. Die Titelleiste führt in die Einstellungen. Im Standalone-Profil übernimmt **Fuer alle** das aktuelle Design für alle vier Seiten.
+
+Die Vorschau verwendet Beispieldaten. Von oben nach unten siehst du Mint, Retro, Signal, Papier und Orbit. Die Spalten zeigen Limits, Fokus, Uhr und Übersicht.
+
+![Alle 20 Displayansichten](docs/display-preview.png)
 
 ## Sofort ohne Konto testen
 
@@ -44,7 +52,7 @@ Die Default-Firmware hat lokale Mock-Daten und benötigt keine Bridge/WLAN. **Er
 .venv/bin/pio device monitor -p /dev/cu.DEIN_PORT -b 115200
 ```
 
-Beim ersten Start fünf Ziele antippen. USB `d`: Display-/Rohwerttest; `c`: Kalibrierung; `h`: freier Heap. Horizontal wischen wechselt Codex/Fokus, vertikal das Theme der jeweiligen Seite. Credits/Resets öffnen Details, Reset-Liste vertikal blättern; Die Titelleiste öffnet die Einstellungen. Fokus: 25/50 wählen, Start/Pause/Fortsetzen und Beenden. Nach Stromverlust startet Fokus bewusst in Idle.
+Beim ersten Start fünf Ziele antippen. USB `d`: Display-/Rohwerttest; `c`: Kalibrierung; `h`: freier Heap. Horizontal wischen wechselt zwischen Limits, Fokus, Uhr und Übersicht. Vertikal wischen wechselt das Design der jeweiligen Seite. Credits/Resets öffnen Details, Reset-Liste vertikal blättern; Die Titelleiste öffnet die Einstellungen. Fokus: 25/50 wählen, Start/Pause/Fortsetzen und Beenden. Nach Stromverlust startet Fokus bewusst in Idle.
 
 Für WLAN/Bridge `firmware/include/config.example.h` nach `config.local.h` kopieren, lokal ausfüllen und erneut bauen. Secrets bleiben ignoriert; Konfiguration wird in NVS übernommen. Live ausschließlich HTTPS mit CA. Nur für lokale Mock-Daten dürfen explizit `http://...` und `DJ_MOCK_HTTP=1` gesetzt werden. Das Gerät pollt alle 30 s; der Provider im Hintergrund etwa alle 120 s. [Details und Zertifikate](docs/SETUP.md).
 
@@ -83,6 +91,8 @@ tools/node_modules/.bin/codex app-server generate-json-schema --out contracts/up
 ```
 
 Fixtures unter `contracts/fixtures` werden von Python **und demselben C++-Parser wie auf dem Gerät** geprüft. Hosttests decken Gesten/Aussetzer/Overlay-Routing, Fokus und millis-Überlauf, Berlin-Sommerzeit und Ablaufwarnungen ab. Python prüft Mapper, API, Cache, RPC-Prozess/Timeouts/Notifications und synthetische Login-Ergebnisse. Hardwaretests und echte Anmeldung sind eigene, nicht durch Build-Erfolg ersetzte Abnahmen.
+
+Nach `scripts/test.sh` erzeugt `.build/test-panel --preview > .build/display.ppm` die Vorschau aus dem UI-Code und den TFT-Schriften. Auf macOS lässt sie sich mit `sips -s format png .build/display.ppm --out docs/display-preview.png` als PNG exportieren.
 
 ## Arduino IDE 2 – identischer Quellcode
 

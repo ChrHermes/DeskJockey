@@ -1,6 +1,6 @@
 # DeskJockey – laufender Status
 
-**Aktueller Stand** – Die QR-Anmeldung über ein persönliches Konto, der eigenständige Limitabruf und das Wiederherstellen der gespeicherten Sitzung nach Hardware-Reset sind auf dem DJ-28 bestätigt. Die aktuelle Firmware hat nach dem Neustart nach rund 26 und 153 Sekunden gültige Limitwerte gemeldet. [Messprotokoll](restored-device-test.json) · [Einrichtung](STANDALONE-SETUP.md)
+**Aktueller Stand** – Der DJ-28 zeigt [vier Seiten in fünf Designs](display-preview.png). Die QR-Anmeldung über ein persönliches Konto, der eigenständige Limitabruf und das Wiederherstellen der gespeicherten Sitzung nach Hardware-Reset sind auf dem DJ-28 bestätigt. Die Firmware vor dem Designupdate hat nach dem Neustart nach rund 26 und 153 Sekunden gültige Limitwerte gemeldet. [Messprotokoll](restored-device-test.json) · [Einrichtung](STANDALONE-SETUP.md)
 
 Die folgenden Einträge sind chronologisch. Frühere Einschränkungen können inzwischen behoben sein. Rohprotokolle aus den Entwicklungsschritten bleiben lokal. Das Repository enthält die bereinigten QR- und Neustarttests sowie die Zusammenfassung in `verification.json`.
 
@@ -309,3 +309,11 @@ Erste Standalone-Builds erfolgreich (ca. 1,195 MB Flash, 51,4 kB statisches RAM)
 - Nach Hardware-Reset über die USB-Steuerleitung wurden WLAN und Uhrzeit synchronisiert, die gespeicherte Sitzung ohne Browser erneuert und nach rund 26 Sekunden echte numerische Limits gemeldet (`docs/restored-device-test.json`). Die Statusabfrage las keine Zugangsdaten oder konkreten Kontowerte aus.
 - Hosttest des Sitzungsspeichers mit mbedTLS 2.28.10 und simulierter NVS bestanden. Die Einstellungsnavigation einschließlich Bestätigen, Zurück, Abmelden und Verbinden wurde mit simulierten Aktionen geprüft. Kein Wechsel auf ein zweites echtes Konto im Rahmen des Tests.
 - Der automatische Folgeabruf nach dem Neustart lieferte HTTP 200 und erhöhte den Zähler von 1 auf 2. Die USB-Diagnose wurde danach beendet. Keine Listener auf den üblichen Ports für Bridge, Helfer und Login-Callback.
+
+### Vier Seiten und fünf Designs auf dem DJ-28
+
+- Limits, Fokus, Uhr mit Datum und Übersicht stehen in Mint, Retro, Signal, Papier und Orbit zur Verfügung. Horizontal wechselt die Seite, vertikal das Design. Die Einstellungen bieten zusätzlich „Fuer alle“. Die letzte Seite wird bei Wiederherstellung der Anmeldung beibehalten.
+- Die Retro-Skala beginnt bei niedrigen Reserven mit Rot. Über Orange und Gelb geht sie rechts in Grün über. Signal verwendet `#FA4D0F` als Vorlage für den RGB565-Akzent. Der 16-Bit-Puffer belegt 25.600 Byte für 40 Zeilen.
+- ILI9341-Standalone aufgespielt und vom Bootloader verifiziert. Die Hardware verglich 40 Testszenen in 120-Zeilen- und 40-Zeilen-Bändern. Alle 9.600 Zeilen stimmten überein. WLAN, Zeitsynchronisation, gespeicherte Anmeldung und direkter Abruf numerischer Limits waren nach dem Update erfolgreich.
+- PlatformIO für beide regulären Profile und Standalone sowie Arduino CLI für Standalone kompiliert. Die Hosttests prüfen auch Seitenumlauf, getrennte Designwahl, Bereichsziele, Zeitanzeige und Bildschirmgrenzen. Die [Vorschau](display-preview.png) nutzt synthetische Daten und die Schriften der TFT-Bibliothek. Rundungen und Linien können auf dem Display leicht abweichen.
+- Die Ansichten wurden am angeschlossenen DJ-28 vom Nutzer bestätigt.

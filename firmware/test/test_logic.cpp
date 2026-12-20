@@ -50,11 +50,28 @@ int main(int argc, char **argv) {
   touch.sample(20, 20, 400);
   assert(touch.release(481, g) &&
          g == Gesture::Right); // return to start cannot become a tap
-  int page = 0, themes[2] = {0, 0};
-  assert(!navigate(Gesture::Right, page, themes, 1) && page == 0);
-  assert(navigate(Gesture::Right, page, themes, 0) && page == 1);
-  assert(navigate(Gesture::Up, page, themes, 0) && themes[1] == 1 &&
-         themes[0] == 0);
+  int page = Limits, themes[PageCount] = {};
+  assert(!navigate(Gesture::Right, page, themes, 1) && page == Limits);
+  assert(navigate(Gesture::Right, page, themes, 0) && page == Overview);
+  assert(navigate(Gesture::Down, page, themes, 0) && themes[Overview] == Orbit);
+  assert(navigate(Gesture::Left, page, themes, 0) && page == Limits);
+  assert(themes[Limits] == Mint && themes[Overview] == Orbit);
+  for (int i = 0; i < PageCount; i++) {
+    assert(page == i);
+    int prior = themes[i];
+    for (int t = 0; t < DesignCount; ++t) {
+      assert(navigate(Gesture::Up, page, themes, 0));
+      assert(themes[i] == (prior + t + 1) % DesignCount);
+    }
+    assert(navigate(Gesture::Left, page, themes, 0));
+  }
+  assert(page == Limits && overviewTarget(0, 60) == ClockPage);
+  assert(overviewTarget(190, 60) == Timer && overviewTarget(150, 132) == Limits);
+  for (int n : {26, 32}) {
+    assert(scaleBand(0, n) == 0 && scaleBand(n-1, n) == 3);
+    for (int k = 1; k < n; ++k)
+      assert(scaleBand(k, n) >= scaleBand(k-1, n));
+  }
   assert(expiryWarning(1797595200, 0) == -1);
   assert(expiryWarning(-1, 1797595200) == -1);
   assert(expiryWarning(1797595200, 1797595200) == 3);

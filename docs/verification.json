@@ -1,22 +1,22 @@
 {
-  "checked_at_utc": "2026-12-20T22:17:53.053583+00:00",
+  "checked_at_utc": "2026-12-20T22:37:14.789499+00:00",
   "python_tests_passed": 63,
   "cpp_suite": "passed",
   "platformio": {
     "dj28-ili9341": {
-      "ram_bytes": 50872,
-      "flash_bytes": 1040781,
-      "firmware_sha256": "c5be95a211a63d0a89a69c29f7a19ea900c5b321ea51862b56f3918d5b595382"
+      "ram_bytes": 51088,
+      "flash_bytes": 1052205,
+      "firmware_sha256": "a98f8c89f3087bc7de23bebdcd9e508b31db56e3523c99d35a727744f9c553d8"
     },
     "dj28-st7789": {
-      "ram_bytes": 50872,
-      "flash_bytes": 1040725,
-      "firmware_sha256": "d37ac82e40147dbf48902dfe325304ba41a7510088cf37a14af29ac3d7740b93"
+      "ram_bytes": 51088,
+      "flash_bytes": 1052149,
+      "firmware_sha256": "6c60a20c4d5142eec73c9aad160ce7ba819d21172bef637a3bc599a678982ead"
     },
     "dj28-ili9341-standalone": {
-      "ram_bytes": 51888,
-      "flash_bytes": 1235689,
-      "firmware_sha256": "7a97b370aa32638400eedfc4af62fa6e04e85c62a9e80a090d15ab1966c9e397"
+      "ram_bytes": 52104,
+      "flash_bytes": 1246945,
+      "firmware_sha256": "6287d9f764bcc49bcfc2a29e0f7e3f333f41292db1ab69b6ca223266aa1e594c"
     }
   },
   "docker": {
@@ -34,8 +34,8 @@
   },
   "live_account_test": "5 verified numeric snapshots before upgrade (docs/qr-renew-device-test.json); updated firmware 1 verified read before reboot (docs/account-device-test.json); after reboot: 2 verified direct snapshots with numeric limit data during test",
   "source_sha256": {
-    "firmware/src/main.cpp": "47791d8be46bf4e65f9495fabb8b4e79277e3173da0c146f77826eee7576f866",
-    "firmware/include/logic.h": "bafffaff082b4ee3184c7449b4277a152e5cecb4d2d1d9eee7f36ca681cac248",
+    "firmware/src/main.cpp": "69c84fa7e7f98ff6585480a07866cb3b3bf1663a4f0277c318eb22cf45d1019e",
+    "firmware/include/logic.h": "520a11c4300c7284aa92bd4e93d0cc56ae174f528a8dcb44d219d49eba2191db",
     "firmware/include/snapshot.h": "40d4abe23350b7e63a75e2c84f187e6b2edd235f1a067f1379d9307d164b9dcd",
     "bridge/app/main.py": "29c85bc937f06ad5842e560e3d1f89e2a6063d74d2bc8629b6392ba0d6d4483c",
     "bridge/app/service.py": "bed97d5ee271772e8b4458af1baad029cc8dd8a364ae3e2ed46b2165648c671b",
@@ -43,14 +43,14 @@
     "tools/package-lock.json": "0cc2c3459d9c1a6330a7091f298a056ee19a0d82d8771d04e24094557ecbe9b2",
     "firmware/platformio.ini": "8866381e18e4ff06a583cddd909afbc0e93c6b331a18816bfa9ccd80e8a11832",
     "firmware/include/render_clock.h": "637dda7a0b9294b7da6bd2ac6744a7f32dd600fe7435fff25da413f15cafdba3",
-    "scripts/export_arduino.py": "824482ba64f19b37da59067cf742d98959489247a6fc731eff271cce10c69867",
+    "scripts/export_arduino.py": "d97295aa6ef27a9bd461db4228a948be54a84ae360a3b714b953aa12a6f7b532",
     "firmware/src/net/standalone.cpp": "1953f232e6668a6665fb97cb128b79bd92b4c8aa8feb3ab557c1dc80aec0c869",
     "firmware/include/net/direct_mapping.h": "56328b8783070bb8235c199d9d4d796097228fd64e5707aa1435fdb66ab6c9e8",
     "firmware/include/net/standalone.h": "b3c7d305f29d5ea2a1af7431b06f5c0e152b3d9bdff9fdf493fb86c69be5ae7f",
     "firmware/include/net/web_page.h": "cbd0f253debe7a932d8d367a9f14bcc8a615d5b3be3a90eb12c0ab105ee09802",
     "firmware/test/test_web_transport.cjs": "f590da5fe86ceba7ac076346fe3ec38a40ecd9c878cc3da900c4ff51d66e68d2",
     "scripts/watch_device.py": "c11b8493c7411f64943304852ea5482a3fc58ac406d10003d2d78b82d89b5245",
-    "scripts/test.sh": "70cd57b434483f4fefefb9755f748c24ff20026fe903a2807cd3c19f76439635",
+    "scripts/test.sh": "824595c2eee458740aefec40b09b9be1f29cb006878974c6939785238a9935ac",
     "firmware/include/net/auth_poll.h": "939c0d715ce1f041648ee08b6a816a5a2d0cde530950623be2bf0c63f7a7353e",
     "firmware/test/test_direct.cpp": "eb997dc738b8322a665114867a464bfe47f3c9379657869dc6ca033ad4784cba",
     "bridge/app/setup_helper.py": "c703cef5048634747e523436d9c43ee29219904f98b958c9fc2a8fef75d80b2a",
@@ -63,7 +63,9 @@
     "firmware/test/test_qr.py": "6feeeeb7d3f695a522e9e89a50e339cd20c88c242da21b89bd979599e4be7360",
     "firmware/include/net/session_store.h": "5b1df2e7d996e0c953b243c09474d61d96432e891a0a34520bc0ac27897b656e",
     "firmware/include/net/clip.h": "2b50e723779cbbde5a97bbf094efac7a125e5648f8c8a78a5693fa60a70003b0",
-    "firmware/test/test_logic.cpp": "afe1d3a990b43aa919cfe278a6febff4324028969fbc7550a7ff5f64caa5848e"
+    "firmware/test/test_logic.cpp": "a50d166196c4d203eb6ee49b95ad06e19d4f9c4f12e76a463c8070bab845e4e0",
+    "firmware/include/panel.h": "8aa13a7025df35fdfad6f8d6b8f2b54901d1fc04416a91888e96c77dba55ccab",
+    "firmware/test/test_panel.cpp": "8dfa1f0e0dbf72e2020067a12fe52d6adbb668cd86c0b5c394d5d2169c853ae4"
   },
   "arduino_cli": {
     "dj28-ili9341": {
@@ -83,9 +85,9 @@
     "dj28-ili9341-standalone": {
       "cli_version": "1.2.2",
       "core_version": "2.0.17",
-      "result": "passed with QR setup",
-      "flash_bytes": 1210005,
-      "ram_bytes": 51760
+      "result": "passed with five designs and four pages",
+      "flash_bytes": 1221617,
+      "ram_bytes": 51992
     }
   },
   "device_bringup": {
@@ -138,7 +140,7 @@
     "web_security_tests": "6 on-device HTTPS tests passed; pairing/Origin/Host guards enforced",
     "web_test_evidence": "docs/standalone-web-tests.json",
     "network_evidence": "docs/banded-tls-device-test.json",
-    "uploaded_firmware_sha256": "7a97b370aa32638400eedfc4af62fa6e04e85c62a9e80a090d15ab1966c9e397",
+    "uploaded_firmware_sha256": "6287d9f764bcc49bcfc2a29e0f7e3f333f41292db1ab69b6ca223266aa1e594c",
     "short_soak": "30 min technical observation; WLAN and NTP ready in final sample; heap 109512 B, min 42756 B; max render 74893 us; not a two-hour or live-login acceptance",
     "browser_acceptance": "verified HTTPS transport tests passed; personal browser pairing/login after update pending",
     "live_check_evidence": "docs/restored-device-test.json",
@@ -161,13 +163,27 @@
       "remaining": "visual confirmation and fresh ChatGPT login/live values pending; no full duration acceptance"
     },
     "rendering": {
-      "pixel_buffer_bytes": 19200,
-      "bands": 4,
-      "color_depth_bits": 8,
-      "reference_scenes": 20,
+      "pixel_buffer_bytes": 25600,
+      "bands": 6,
+      "color_depth_bits": 16,
+      "reference_scenes": 40,
+      "reference_rows": 9600,
+      "reference_band_height": 120,
       "row_mismatches": 0,
-      "reference_rows": 4800,
-      "evidence": "docs/restored-device-test.json"
+      "designs": [
+        "Mint",
+        "Retro",
+        "Signal",
+        "Papier",
+        "Orbit"
+      ],
+      "pages": [
+        "Limits",
+        "Fokus",
+        "Uhr",
+        "Übersicht"
+      ],
+      "preview": "docs/display-preview.png"
     },
     "login_restart_fix": {
       "cause": "CPU0 idle task watchdog during long synchronous outgoing TLS work; panic address decoded as task_wdt_isr",
@@ -204,6 +220,12 @@
       "reset": "hardware reboot, automatic token renewal and live limits passed",
       "account_change": "host routing and synthetic replacement tested; no second real account used",
       "ntp": "0.pool.ntp.org, 1.pool.ntp.org, 2.pool.ntp.org"
+    },
+    "display_update": {
+      "saved_session_restored": true,
+      "numeric_direct_reads": 2,
+      "service_status": 200,
+      "host_panel_tests": "all 20 combinations with bounds assertions, clock sync and percentage cases"
     }
   }
 }

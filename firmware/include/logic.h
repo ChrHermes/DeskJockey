@@ -39,15 +39,24 @@ struct TouchSequence {
     return true;
   }
 };
-inline bool navigate(Gesture g, int &page, int themes[2], int overlay) {
+enum Page { Limits, Timer, ClockPage, Overview, PageCount };
+enum Design { Mint, Retro, Signal, Paper, Orbit, DesignCount };
+inline int overviewTarget(int x, int y) {
+  return y >= 132 ? Limits : x < 190 ? ClockPage : Timer;
+}
+inline int scaleBand(int index, int segments) {
+  int position = 100 * index / segments;
+  return position < 15 ? 0 : position < 27 ? 1 : position < 38 ? 2 : 3;
+}
+inline bool navigate(Gesture g, int &page, int (&themes)[PageCount], int overlay) {
   if (overlay)
     return false;
   if (g == Gesture::Left || g == Gesture::Right) {
-    page = 1 - page;
+    page = (page + (g == Gesture::Left ? 1 : PageCount - 1)) % PageCount;
     return true;
   }
   if (g == Gesture::Up || g == Gesture::Down) {
-    themes[page] = 1 - themes[page];
+    themes[page] = (themes[page] + (g == Gesture::Up ? 1 : DesignCount - 1)) % DesignCount;
     return true;
   }
   return false;

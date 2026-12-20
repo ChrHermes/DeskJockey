@@ -12,3 +12,7 @@ c++ -std=c++17 -Ifirmware/include -I"firmware/.pio/libdeps/dj28-ili9341/ArduinoJ
 c++ -std=c++17 -Ifirmware/include -I"firmware/.pio/libdeps/dj28-ili9341/ArduinoJson/src" firmware/test/test_direct.cpp -o .build/test-direct
 .build/test-direct
 node firmware/test/test_web_transport.cjs
+
+libs=firmware/.pio/libdeps/dj28-ili9341
+c++ -std=c++17 -Ifirmware/include -I"$libs/TFT_eSPI/Fonts" -I"$libs/ArduinoJson/src" firmware/test/test_panel.cpp -o .build/test-panel
+.build/test-panel

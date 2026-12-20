@@ -33,11 +33,10 @@
 using namespace deskjockey;
 TFT_eSPI lcd;
 TFT_eSprite canvas(&lcd);
-#ifdef DJ_STANDALONE
-constexpr int FRAME_BAND_HEIGHT = 60;
-#else
-constexpr int FRAME_BAND_HEIGHT = 240;
-#endif
+// RGB565 avoids losing the warm accents to RGB332 quantization.
+constexpr int FRAME_BAND_HEIGHT = 40;
+constexpr int REFERENCE_HEIGHT = 120;
+constexpr unsigned BAND_BYTES = 320U * FRAME_BAND_HEIGHT * 2;
 RenderClock renderClock;
 bool framebufferReady = false;
 uint32_t renderedFrames = 0, lastRenderUs = 0, maxRenderUs = 0;
@@ -55,7 +54,7 @@ String payload;
 String ssid, password, bridgeUrl, deviceToken, ca;
 bool networkFailed = false;
 int resetOffset = 0;
-int themes[2] = {0, 0};
+int themes[PageCount] = {};
 JsonDocument data;
 int page = 0, theme = 0, overlay = 0, brightness = 180;
 bool dirty = true, pendingSave = false, diagnostic = false, calibrated = false;
@@ -280,173 +279,7 @@ void draw() {
 }
 } // namespace wizard
 #endif
-#include "net/clip.h"
-namespace panel {
-constexpr uint16_t ink = 0x0883, card = 0x1106, mint = 0x67f7, sky = 0x86ff,
-                   mist = 0xb618, silver = 0xc618, navy = 0x0010;
-void bevel(int x, int y, int w, int h, bool inset = false) {
-  uint16_t light = inset ? TFT_DARKGREY : TFT_WHITE;
-  uint16_t shade = inset ? TFT_WHITE : TFT_DARKGREY;
-  canvas.drawFastHLine(x,y,w,light);
-  canvas.drawFastVLine(x,y,h,light);
-  canvas.drawFastHLine(x,y+h-1,w,shade);
-  canvas.drawFastVLine(x+w-1,y,h,shade);
-}
-void button(int x, int y, int w, int h, String label, bool active = false) {
-  uint16_t bg = theme ? silver : active ? mint : card;
-  canvas.fillRoundRect(x,y,w,h,theme ? 0 : 7,bg);
-  if (theme) bevel(x,y,w,h,active);
-  canvas.setTextColor(theme ? TFT_BLACK : active ? ink : TFT_WHITE,bg);
-  text(label,x+(w-canvas.textWidth(label,2))/2,y+(h-16)/2);
-}
-void header(String title, String detail) {
-  canvas.fillRect(0,0,320,26,theme ? navy : ink);
-  canvas.setTextColor(TFT_WHITE,theme ? navy : ink);
-  text(title,9,5);
-  canvas.setTextColor(theme ? TFT_WHITE : mist,theme ? navy : ink);
-  text(detail,theme ? 119 : 159,9,1);
-  if (theme) {
-    for (int x : {252,274,296}) {
-      canvas.fillRect(x,3,20,20,silver);
-      bevel(x,3,20,20);
-    }
-    canvas.fillRect(256,17,10,2,TFT_BLACK);
-    canvas.drawRect(278,7,11,11,TFT_BLACK);
-    canvas.drawFastHLine(278,8,11,TFT_BLACK);
-    for (int i=0;i<2;++i) {
-      canvas.drawLine(301+i,8,310+i,17,TFT_BLACK);
-      canvas.drawLine(301+i,17,310+i,8,TFT_BLACK);
-    }
-  } else {
-    for (int i=0;i<3;i++) {
-      canvas.drawFastHLine(288,7+6*i,20,mist);
-      canvas.fillCircle(i==1 ? 302 : 294,7+6*i,2,mint);
-    }
-  }
-}
-void focusPage() {
-  const char *state = focus.state == Focus::Running ? "Konzentration" :
-      focus.state == Focus::Paused ? "Pausiert" :
-      focus.state == Focus::Finished ? "Fertig!" : "Bereit";
-  header("Fokus",data["source"] == "mock" ? "MOCK" : "LOKAL");
-  canvas.setTextColor(theme ? navy : mint, theme ? silver : ink);
-  text(state,(320-canvas.textWidth(state,2))/2,37);
-  char value[16];
-  uint32_t sec = (focus.remaining+999)/1000;
-  snprintf(value,sizeof(value),"%02lu:%02lu",(unsigned long)(sec/60),(unsigned long)(sec%60));
-  canvas.setTextSize(2);
-  canvas.setTextColor(theme ? TFT_BLACK : TFT_WHITE, theme ? silver : ink);
-  text(value,(320-canvas.textWidth(value,4))/2,61,4);
-  canvas.setTextSize(1);
-  canvas.fillRect(18,127,284,7,theme ? TFT_DARKGREY : card);
-  canvas.fillRect(18,127,284*(focus.duration-focus.remaining)/focus.duration,7,theme ? navy : mint);
-  button(12,146,144,34,"25 min",focus.duration==1500000);
-  button(164,146,144,34,"50 min",focus.duration==3000000);
-  button(12,188,192,42,focus.state==Focus::Running ? "Pause" :
-         focus.state==Focus::Paused ? "Weiter" : "Start",true);
-  button(212,188,96,42,"Beenden");
-}
-void dashboard() {
-  bool mock = data["source"] == "mock";
-  String state = data["connection"]["state"] | "loading";
-  bool offline = WiFi.status()!=WL_CONNECTED || networkFailed;
-  String info = mock ? "MOCK" : offline ? "OFFLINE" :
-      state == "ok" ? "LIVE  " + ageText() :
-      state == "auth_required" ? "ANMELDEN" : "KEINE LIVE-DATEN";
-  if (accountWarning()) info = "! " + info;
-#ifdef DJ_STANDALONE
-  auto net = standaloneView();
-  if (net.restoring) info = "VERBINDE ...";
-  if (net.storageError) info = "! SPEICHER";
-#endif
-  header(theme ? "Codex Usage" : "Codex",info);
-  if (theme) {
-    static const uint16_t palette[] = {silver,0x9492,0x632c,0x5224,0x942a,
-                                      0xe66e,0xff73,0x2107,0x6333,0xc61f,TFT_WHITE,TFT_BLACK};
-    retro::clip([](int x,int y,int c){ canvas.drawPixel(100+x,27+y,palette[c]); });
-    bevel(7,113,306,2,true);
-  }
-  JsonVariant c = data["codex"];
-  for (int i=0;i<2;++i) {
-    JsonVariant w = c[i ? "weekly" : "five_hour"];
-    float n = w["remaining_percent"] | -1.0f;
-    String pct = n<0 ? "--" : n>0 && n<1 ? "<1%" : String(n,0)+"%";
-    String label = i ? "Woche" : "5 Stunden";
-    String reset = w["reset_at"].isNull() ? "" : "Reset " + dateText(w["reset_at"]);
-    if (theme) {
-      int y = 116+43*i;
-      canvas.setTextColor(TFT_BLACK,silver);
-      text(label,10,y);
-      text(reset,104,y+5,1);
-      bevel(9,y+18,238,21,true);
-      for (int k=0;k<26;++k) {
-        uint16_t col = k<16 ? 0x0440 : k<19 ? 0x9600 : k<22 ? 0xec20 : 0xb800;
-        int filled = constrain(int(n*26/100+0.5f),0,26);
-        if (n>0 && k<max(1,filled))
-          canvas.fillRect(12+9*k,y+21,7,15,col);
-      }
-      text(pct,252,y+10,4);
-    } else {
-      int y = 31+i*81;
-      uint16_t accent = n<0 ? mist : n<10 ? 0xfacb : n<30 ? 0xfde5 : i ? sky : mint;
-      canvas.fillRoundRect(9,y,302,75,11,card);
-      canvas.setTextColor(TFT_WHITE,card);
-      text(label,22,y+9,4);
-      canvas.setTextColor(accent,card);
-      text(pct,296-canvas.textWidth(pct,4),y+9,4);
-      canvas.fillRoundRect(22,y+41,274,8,4,0x31c8);
-      int width = constrain(int(274*n/100),0,274);
-      if (n>0) canvas.fillRoundRect(22,y+41,max(8,width),8,4,accent);
-      canvas.setTextColor(mist,card);
-      text(reset,22,y+54);
-      text("frei",272,y+54);
-    }
-  }
-  JsonVariant b = c["banked_resets"], cr = c["credits"];
-  String balance = cr["state"]=="available" ? cr["balance"].as<String>() :
-                   cr["state"]=="unlimited" ? "unbegr." : cr["state"]=="empty" ? "0" : "--";
-  String count = b["available_count"].isNull() ? "--" : b["available_count"].as<String>();
-  int warn = expiryWarning(b["next_known_expiry_at"] | int64_t(-1),time(nullptr));
-  int y = theme ? 205 : 194;
-  button(9,y,148,239-y,"Credits  "+shortText(balance,9));
-  button(163,y,148,239-y,String(warn ? "! Resets  " : "Resets  ")+shortText(count,5));
-  if (focus.state != Focus::Idle) {
-    canvas.setTextColor(theme ? navy : mint,theme ? silver : ink);
-    text(focus.state == Focus::Finished ? "Fertig!" :
-        String(focus.state==Focus::Paused ? "|| " : "> ")+String((focus.remaining+59999)/60000)+"m",
-        theme ? 10 : 86,theme ? 39 : 9,1);
-  }
-}
-#ifdef DJ_STANDALONE
-void settings(bool confirm) {
-  auto v = standaloneView();
-  header(confirm ? "Konto verwalten" : "Einstellungen",v.directMode ? "DIREKT" : "BRIDGE");
-  canvas.setTextColor(theme ? TFT_BLACK : TFT_WHITE,theme ? silver : ink);
-  if (confirm) {
-    text("Konto wechseln?",12,40,4);
-    text("Beide Aktionen entfernen das bisherige",12,78);
-    text("Konto von diesem DeskJockey.",12,97);
-    bool ready = v.connected && clockValid(time(nullptr));
-    button(10,122,300,38,ready ? "Neues Konto per QR" : "WLAN und Uhrzeit erforderlich",ready);
-    button(10,166,300,38,"Nur abmelden");
-  } else {
-    text(String(v.connected ? "WLAN OK" : "Offline") +
-         (clockValid(time(nullptr)) ? "   /   Uhr OK" : "   /   Uhr wartet") +
-         "   /   " + ageText(),12,32);
-    text(v.storageError ? "Speicherfehler - Konto pruefen" :
-         v.restoring ? "Konto wird verbunden ..." :
-         v.saved ? "Anmeldung gespeichert" : v.directMode ? "Kein Konto gespeichert" : "Bridge aktiv",12,53);
-    button(10,78,300,38,v.directMode ? (v.saved || v.authenticated ? "Konto wechseln / abmelden" : "Konto verbinden") : "Bridge einrichten",true);
-    button(10,122,146,37,"Helligkeit "+String(brightness*100/255)+"%");
-    button(164,122,146,37,"Kalibrieren");
-    button(10,165,146,37,"Aktualisieren");
-    button(164,165,146,37,"Web-Setup");
-  }
-  canvas.setTextColor(theme ? navy : mint,theme ? silver : ink);
-  text("< Zurueck",12,214);
-}
-#endif
-} // namespace panel
+#include "panel.h"
 
 void drawFrame() {
 #ifdef DJ_STANDALONE
@@ -467,7 +300,8 @@ void drawFrame() {
     canvas.drawFastHLine(tx[calIndex] - 12, ty[calIndex], 24, TFT_YELLOW);
     return;
   }
-  uint16_t bg = theme ? panel::silver : panel::ink, fg = theme ? TFT_BLACK : TFT_WHITE;
+  panel::selectDesign();
+  uint16_t bg = panel::colors.bg, fg = panel::colors.fg;
   canvas.fillSprite(bg);
   canvas.setTextColor(fg, bg);
 #ifdef DJ_STANDALONE
@@ -535,10 +369,12 @@ void drawFrame() {
     text("< Zurueck", 8, 218);
     return;
   }
-  if (page)
-    panel::focusPage();
-  else
-    panel::dashboard();
+  switch (page) {
+    case Timer: panel::focusPage(); break;
+    case ClockPage: panel::clockPage(); break;
+    case Overview: panel::overview(); break;
+    default: panel::dashboard();
+  }
 }
 // Keep all intermediate clears/text/bar drawing off the physical LCD.
 void render() {
@@ -548,6 +384,7 @@ void render() {
   if (overlay == 4)
     wizard::prepare();
 #endif
+  panel::frameTime = time(nullptr);
   uint32_t start = micros();
   for (int y = 0; y < 240; y += FRAME_BAND_HEIGHT) {
     // Logical coordinates stay 320x240. The viewport clips into this band.
@@ -570,7 +407,7 @@ void render() {
 // Compare the actual TFT_eSPI rasterizer before WiFi consumes heap. Probe
 // pixels remain in RAM; no mock values or setup credentials reach the LCD.
 void prepareBandCanvas() {
-  constexpr int scenes = 20;
+  constexpr int scenes = 20 + PageCount * DesignCount;
   auto reference = std::unique_ptr<uint32_t[]>(
       new (std::nothrow) uint32_t[scenes * 240]);
   String original;
@@ -584,7 +421,12 @@ void prepareBandCanvas() {
     page = n < 4 ? n / 2 : 0;
     theme = n % 2;
     overlay = n >= 4 && n < 12 ? (n - 4) / 2 + 1 : 0;
-    if (n >= 18) overlay = 5;
+    if (n == 18 || n == 19) overlay = 5;
+    if (n >= 20) {
+      theme = (n-20) / PageCount;
+      page = (n-20) % PageCount;
+    }
+    panel::frameTime = n >= 20 ? 1797595200 : 0;
     diagnostic = n == 12;
     calIndex = n == 13 ? 0 : n == 14 ? 4 : -1;
     focus = savedFocus;
@@ -606,10 +448,12 @@ void prepareBandCanvas() {
   if (check)
     for (int n = 0; n < scenes; ++n) {
       scene(n);
-      canvas.resetViewport();
-      drawFrame();
-      for (int y = 0; y < 240; ++y)
-        reference[n * 240 + y] = rowHash(y);
+      for (int y=0; y<240; y+=REFERENCE_HEIGHT) {
+        canvas.setViewport(0, -y, 320, y + REFERENCE_HEIGHT);
+        drawFrame();
+        for (int row=y; row<y+REFERENCE_HEIGHT; ++row)
+          reference[n*240+row] = rowHash(row);
+      }
       delay(0);
     }
   canvas.deleteSprite();
@@ -637,7 +481,7 @@ void prepareBandCanvas() {
   focus = savedFocus;
   Serial.printf("DeskJockey render bands: checked=%s scenes=%d row_mismatches=%u buffer=%u\n",
                 check && framebufferReady ? "true" : "false", scenes,
-                mismatches, 320U * FRAME_BAND_HEIGHT);
+                mismatches, BAND_BYTES);
 }
 #endif
 bool clockVisible() {
@@ -658,7 +502,9 @@ bool clockVisible() {
         return true;
     return false;
   }
-  if (page == 1)
+  if (page == ClockPage || page == Overview)
+    return true;
+  if (page == Timer)
     return focus.state == Focus::Running;
   if (focus.state == Focus::Running || data["source"] == "live")
     return true;
@@ -754,6 +600,9 @@ void action(Gesture g, int x, int y) {
           wizard::portal = false;
           overlay = y < 163 ? 4 : 3;
         }
+      } else if (y < 76 && y >= 28 && x >= 198) {
+        for (int &choice : themes) choice = theme;
+        saveSoon();
       } else if (y >= 78 && y < 118) {
         if (v.directMode && (v.authenticated || v.saved || v.storageError))
           overlay = 5;
@@ -841,7 +690,11 @@ void action(Gesture g, int x, int y) {
   } else if (g == Gesture::Tap) {
     if (y < 30) {
       overlay = 3;
-    } else if (page) {
+    } else if (page == Overview) {
+      page = overviewTarget(x,y);
+      theme = themes[page];
+      saveSoon();
+    } else if (page == Timer) {
       if (y > 185) {
         if (x > 210)
           focus.stop();
@@ -853,7 +706,7 @@ void action(Gesture g, int x, int y) {
         saveSoon();
       } else
         focus.toggle(millis());
-    } else if (y >= (theme ? 205 : 194)) {
+    } else if (page == Limits && y >= (theme == Retro ? 205 : 194)) {
       overlay = x < 160 ? 2 : 1;
       resetOffset = 0;
     }
@@ -889,9 +742,9 @@ void setup() {
         prefs.putString(pair.first, pair.second);
   }
 #endif
-  page = prefs.getInt("page", 0) % 2;
-  themes[0] = prefs.getInt("theme0", 0) % 2;
-  themes[1] = prefs.getInt("theme1", 0) % 2;
+  page = unsigned(prefs.getInt("page", 0)) % PageCount;
+  for (int i=0; i<PageCount; ++i)
+    themes[i] = unsigned(prefs.getInt(("theme"+String(i)).c_str(), i<2 ? Mint : themes[0])) % DesignCount;
   theme = themes[page];
   brightness = constrain(prefs.getInt("light", 180), 40, 255);
   focus.duration = prefs.getInt("minutes", 25) * 60000UL;
@@ -909,10 +762,12 @@ void setup() {
   }
   lcd.init();
   lcd.setRotation(1);
-  // RGB332 costs 76,800 bytes; RGB565 full-screen exceeds many ESP32 heap
-  // blocks.
-  canvas.setColorDepth(8);
-  framebufferReady = canvas.createSprite(320, 240) != nullptr;
+  canvas.setColorDepth(16);
+#ifdef DJ_STANDALONE
+  framebufferReady = canvas.createSprite(320, REFERENCE_HEIGHT) != nullptr;
+#else
+  framebufferReady = canvas.createSprite(320, FRAME_BAND_HEIGHT) != nullptr;
+#endif
   if (!framebufferReady) {
     lcd.fillScreen(TFT_BLACK);
     lcd.setTextColor(TFT_WHITE, TFT_BLACK);
@@ -951,7 +806,6 @@ void setup() {
     shared.received = millis();
     xSemaphoreGive(lock);
   });
-  overlay = 4;
 #elif defined(DJ_FORCE_MOCK)
   WiFi.mode(WIFI_OFF);
 #else
@@ -1040,10 +894,10 @@ void loop() {
       }
 #endif
       Serial.printf("DJ_RENDER "
-                    "{\"frames\":%u,\"buffer_ready\":%s,\"buffer_bits\":8,"
+                    "{\"frames\":%u,\"buffer_ready\":%s,\"buffer_bits\":16,"
                     "\"buffer_bytes\":%u,\"bands\":%u,\"last_us\":%u,\"max_us\":%u}\n",
                     renderedFrames, framebufferReady ? "true" : "false",
-                    320U * FRAME_BAND_HEIGHT, 240U / FRAME_BAND_HEIGHT,
+                    BAND_BYTES, 240U / FRAME_BAND_HEIGHT,
                     lastRenderUs, maxRenderUs);
     }
   }
@@ -1088,8 +942,8 @@ void loop() {
   xSemaphoreGive(lock);
   if (pendingSave && now - saveAt > 1500) {
     prefs.putInt("page", page);
-    prefs.putInt("theme0", themes[0]);
-    prefs.putInt("theme1", themes[1]);
+    for (int i=0; i<PageCount; ++i)
+      prefs.putInt(("theme"+String(i)).c_str(), themes[i]);
     prefs.putInt("light", brightness);
     prefs.putInt("minutes", focus.duration / 60000);
     pendingSave = false;
@@ -1115,8 +969,9 @@ void loop() {
       }
     }
     if (overlay == 4 && !wizard::portal && !v.starting && v.authenticated && v.liveData && v.hasLimits) {
-      overlay = page = 0;
-      theme = themes[0];
+      overlay = 0;
+      page = Limits;
+      theme = themes[page];
       dirty = true;
     }
   }

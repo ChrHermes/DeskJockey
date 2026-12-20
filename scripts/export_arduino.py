@@ -14,7 +14,7 @@ out.mkdir(parents=True, exist_ok=True)
     "// DeskJockey DJ-28. Generated from firmware/src; do not edit.\n"
 )
 shutil.copyfile(root / "firmware/src/main.cpp", out / "deskjockey.cpp")
-for header in ["logic.h", "snapshot.h", "time_logic.h", "render_clock.h"]:
+for header in ["logic.h", "panel.h", "snapshot.h", "time_logic.h", "render_clock.h"]:
     shutil.copyfile(root / "firmware/include" / header, out / header)
 (out / "net").mkdir(exist_ok=True)
 shutil.copytree(root / "firmware/include/net",out / "net",dirs_exist_ok=True)
