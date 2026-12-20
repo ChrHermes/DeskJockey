@@ -39,6 +39,12 @@ Vertikal wischen wechselt zwischen Mint, Retro, Signal, Papier und Orbit. Das Ge
 
 [Displayvorschau mit Beispielwerten](display-preview.png)
 
+## Aktualisierung der Limits
+
+Im Direktmodus startet der ESP32 bei erfolgreichem Betrieb alle 30 Sekunden einen Abruf. Die Dauer der HTTPS-Verbindung zählt mit. Dauert der Vorgang länger als 25 Sekunden, wartet das Gerät nach Abschluss mindestens fünf Sekunden. Es laufen keine zwei Abrufe gleichzeitig.
+
+Bei einem gescheiterten Limitabruf beginnt die Wartezeit mit 60 Sekunden und verdoppelt sich bei weiteren Fehlern auf bis zu 15 Minuten. Ein längeres numerisches `Retry-After` des Dienstes hat Vorrang. Bei Erfolg kehrt das Gerät zum normalen Intervall zurück. In den Einstellungen löst **Aktualisieren** einen zusätzlichen Abruf aus, sofern keine Wartezeit des Dienstes oder Fehlerpause aktiv ist. Eine neue Antwort kann dieselben Werte enthalten, wenn sich die gemeldete Nutzung noch nicht geändert hat.
+
 ## Optionale Bridge
 
 Die bisherige Bridge bleibt verfügbar. In den erweiterten Webeinstellungen HTTPS-Basisadresse, individuelles Geräte-Secret und gegebenenfalls eigene CA eintragen; die OpenAI-Anmeldung liegt bei diesem Betriebsmodus weiterhin auf dem Bridge-Host. Für den gewählten Direktmodus bleiben diese Felder leer und es wird kein Bridge-Dienst gestartet.

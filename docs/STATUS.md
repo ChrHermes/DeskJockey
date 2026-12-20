@@ -317,3 +317,9 @@ Erste Standalone-Builds erfolgreich (ca. 1,195 MB Flash, 51,4 kB statisches RAM)
 - ILI9341-Standalone aufgespielt und vom Bootloader verifiziert. Die Hardware verglich 40 Testszenen in 120-Zeilen- und 40-Zeilen-Bändern. Alle 9.600 Zeilen stimmten überein. WLAN, Zeitsynchronisation, gespeicherte Anmeldung und direkter Abruf numerischer Limits waren nach dem Update erfolgreich.
 - PlatformIO für beide regulären Profile und Standalone sowie Arduino CLI für Standalone kompiliert. Die Hosttests prüfen auch Seitenumlauf, getrennte Designwahl, Bereichsziele, Zeitanzeige und Bildschirmgrenzen. Die [Vorschau](display-preview.png) nutzt synthetische Daten und die Schriften der TFT-Bibliothek. Rundungen und Linien können auf dem Display leicht abweichen.
 - Die Ansichten wurden am angeschlossenen DJ-28 vom Nutzer bestätigt.
+
+### Direktabruf alle 30 Sekunden
+
+- Die neue Standalone-Firmware plant den nächsten Aufruf ab Start der Usage-Anfrage. Bei langen Aufrufen bleiben mindestens fünf Sekunden Pause. Fehler vergrößern die Wartezeit, numerische Retry-After-Vorgaben haben Vorrang. Die Zeitsteuerung der optionalen Bridge bleibt unverändert.
+- Drei erfolgreiche Abrufe mit numerischen Limitwerten auf dem DJ-28. Nach automatischer Wiederanmeldung starteten sie bei 16.908, 46.947 und 76.983 ms Laufzeit. Die Abstände betrugen 30,039 und 30,036 Sekunden. HTTP 200 bei allen drei Abrufen. Keine Kontowertvergleiche und keine Aussage über die Aktualisierungshäufigkeit des Dienstes selbst.
+- Alle drei PlatformIO-Profile, Arduino CLI Standalone und Hosttests bestanden. Zeitsteuerung mit langsamen Antworten, millis-Überlauf und Fehlerpausen geprüft. Messwerte in `docs/verification.json`.

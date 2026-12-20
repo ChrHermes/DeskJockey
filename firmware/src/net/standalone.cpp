@@ -2,6 +2,7 @@
 #include "net/standalone.h"
 #include "device_secrets.local.h"
 #include "net/auth_poll.h"
+#include "net/usage_poll.h"
 #include "net/direct_mapping.h"
 #include "net/trusted_roots.h"
 #include "net/provider_roots.h"
@@ -48,7 +49,7 @@ String ssid, password, mode = "direct", label = "Arbeit", bridgeUrl,
                        bridgeToken, bridgeCA;
 String loginState = "signed_out", message = "WLAN einrichten";
 uint32_t loginStarted = 0, nextAuth = 0, authInterval = 5000, nextPoll = 0,
-         backoff = 120000, lastManual = 0, blockedUntil = 0,
+         backoff = USAGE_INTERVAL_MS, lastManual = 0, blockedUntil = 0,
          lastMaintenance = 0, retryAfterMs = 0;
 int64_t accessExpiry = 0, refreshedExpiry = -1;
 std::atomic<bool> busyLogin{false};
@@ -346,6 +347,11 @@ bool receiveTokens(JsonVariantConst token) {
     accessExpiry = time(nullptr) + 300;
   return true;
 }
+void deferUsage() {
+  backoff = usageRetry(backoff, retryAfterMs);
+  blockedUntil = millis() + backoff;
+  if (!blockedUntil) ++blockedUntil; // zero is reserved for immediate refresh
+}
 bool refreshAccess() {
   if (!refreshToken.length())
     return false;
@@ -359,6 +365,8 @@ bool refreshAccess() {
     if (code == 400 || code == 401) {
       clearAuth();
       uiMessage("signed_out", "Anmeldung erforderlich");
+    } else {
+      deferUsage();
     }
     return false;
   }
@@ -373,7 +381,7 @@ bool refreshAccess() {
 void beginLogin() {
   loggedOut = false;
   clearAuth();
-  backoff = 120000;
+  backoff = USAGE_INTERVAL_MS;
   blockedUntil = 0;
   refreshedExpiry = -1;
   if (mode != "direct") {
@@ -494,7 +502,7 @@ void pollLogin() {
   uiMessage("connected", "Angemeldet; Kontowerte werden geladen");
   nextPoll = 0;
 }
-void pollSnapshot() {
+void pollSnapshot(uint32_t &started) {
   if (loggedOut) {
     empty("auth_required");
     return;
@@ -546,14 +554,19 @@ void pollSnapshot() {
       stale("stale");
     return;
   }
-  code = request(USAGE, "", response, true);
+  auto readUsage = [&]() {
+    started = millis();
+    Serial.printf("DeskJockey usage start_ms=%u\n", started);
+    return request(USAGE, "", response, true);
+  };
+  code = readUsage();
   if (code == 401 && refreshToken.length()) {
     if (!refreshAccess()) {
       if (accessToken.length())
         stale("stale");
       return;
     }
-    code = request(USAGE, "", response, true);
+    code = readUsage();
   }
   if (code == 401) {
     clearAuth();
@@ -567,8 +580,7 @@ void pollSnapshot() {
     uiMessage("error", code == 403
                            ? "Zugriff vom Dienst abgelehnt"
                            : "Kontowerte voruebergehend nicht verfuegbar");
-    backoff = max(min(backoff * 2, uint32_t(900000)), retryAfterMs);
-    blockedUntil = millis() + backoff;
+    deferUsage();
     return;
   }
   if (raw["account_id"].is<const char *>() &&
@@ -577,13 +589,16 @@ void pollSnapshot() {
     uiMessage("error", "Kontozuordnung stimmt nicht ueberein");
     return;
   }
+  bool throttled = false;
   JsonDocument details;
   JsonVariantConst count = raw["rate_limit_reset_credits"]["available_count"];
   if (!count.is<int64_t>() || count.as<int64_t>() > 0) {
     String extra;
-    if (request(RESETS, "", extra, true) == 200) {
+    int detailCode = request(RESETS, "", extra, true);
+    if (detailCode == 200)
       deserializeJson(details, extra);
-    }
+    else if (detailCode == 429 || retryAfterMs)
+      throttled = true;
   }
   JsonDocument normalized;
   mapDirectSnapshot(normalized, raw.as<JsonVariantConst>(),
@@ -593,15 +608,21 @@ void pollSnapshot() {
   serializeJson(normalized, json);
   if (json.length() > 8192) {
     stale("error");
+    deferUsage();
     uiMessage("error", "Anzeigeantwort zu gross");
     return;
   }
   if (loggedOut)
     return;
   emit(json);
-  backoff = 120000;
-  blockedUntil = 0;
-  if (hasLiveLimits(normalized.as<JsonVariantConst>()))
+  bool limits = hasLiveLimits(normalized.as<JsonVariantConst>());
+  if (throttled || !limits) {
+    deferUsage();
+  } else {
+    backoff = USAGE_INTERVAL_MS;
+    blockedUntil = 0;
+  }
+  if (limits)
     uiMessage("connected", "Live-Daten aktuell");
   else
     uiMessage("error", "Keine Limitwerte erhalten. Neuer Versuch folgt.");
@@ -1084,7 +1105,7 @@ void worker(void *) {
         settings.putString("mode", "direct");
         settings.end();
         uiMessage("connected", "Browser-Anmeldung uebernommen; Kontowerte werden geladen");
-        backoff = 120000;
+        backoff = USAGE_INTERVAL_MS;
         blockedUntil = 0;
         refreshedExpiry = -1;
         nextPoll = 0;
@@ -1198,10 +1219,17 @@ void worker(void *) {
       clearAuth();
     if (busyLogin && command.load() == 0 && int32_t(now - nextAuth) >= 0)
       pollLogin();
-    if (!busyLogin && (!nextPoll || int32_t(now - nextPoll) >= 0)) {
-      pollSnapshot();
-      nextPoll = millis() + (mode == "bridge" ? 30000 : backoff) +
-                 (esp_random() % 1000);
+    if (!busyLogin && !active(blockedUntil) && !active(nextPoll)) {
+      uint32_t started = millis();
+      pollSnapshot(started);
+      const uint32_t finished = millis();
+      if (mode == "bridge")
+        nextPoll = finished + 30000 + esp_random() % 1000;
+      else if (active(blockedUntil))
+        nextPoll = blockedUntil;
+      else
+        nextPoll = finished + usageWait(started, finished);
+      if (!nextPoll) ++nextPoll;
     }
     vTaskDelay(pdMS_TO_TICKS(40));
   }

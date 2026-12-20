@@ -1,3 +1,4 @@
+#include "net/usage_poll.h"
 #include "net/setup_flow.h"
 #include "net/direct_mapping.h"
 #include "net/auth_poll.h"
@@ -6,6 +7,15 @@
 #include <iostream>
 using namespace deskjockey;
 int main() {
+  assert(usageWait(0, 0) == 30000);
+  assert(usageWait(1234, 8234) == 23000);
+  assert(usageWait(UINT32_MAX - 999, 6000) == 23000);
+  assert(usageWait(1, 29501) == 5000);
+  assert(usageWait(0, 40000) == 5000);
+  assert(usageRetry(30000, 0) == 60000);
+  assert(usageRetry(60000, 0) == 120000);
+  assert(usageRetry(480000, 0) == 900000);
+  assert(usageRetry(30000, 1800000) == 1800000);
   assert(setupStep(true,false,true,false,false,false,false) == Step::Wifi);
   assert(setupStep(true,false,true,false,false,false,true) == Step::Portal);
   assert(setupStep(false,false,true,false,false,false,false) == Step::Wait);

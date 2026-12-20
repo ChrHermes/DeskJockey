@@ -1,6 +1,6 @@
 # DeskJockey · DJ-28
 
-**[Einrichten per QR-Code](docs/STANDALONE-SETUP.md)** mit der Standalone-Firmware. Bei gespeichertem WLAN am Display „QR-Code anzeigen“ antippen und die Anmeldung im Browser bei OpenAI bestätigen. Der ESP32 lädt die Limits direkt über WLAN. Auch zur Einrichtung ist keine PC-Software nötig. Die Anmeldung wird verschlüsselt gespeichert. Ein Tipp auf die Titelleiste öffnet die Einstellungen mit Kontowechsel und Abmeldung.
+**[Einrichten per QR-Code](docs/STANDALONE-SETUP.md)** mit der Standalone-Firmware. Bei gespeichertem WLAN am Display „QR-Code anzeigen“ antippen und die Anmeldung im Browser bei OpenAI bestätigen. Der ESP32 lädt die Limits im Direktmodus alle 30 Sekunden über WLAN. Auch zur Einrichtung ist keine PC-Software nötig. Die Anmeldung wird verschlüsselt gespeichert. Ein Tipp auf die Titelleiste öffnet die Einstellungen mit Kontowechsel und Abmeldung.
 
 DeskJockey ist ein eigenständiges Schreibtisch-Gadget mit 2,8-Zoll-Touchscreen, vier Seiten, fünf Designs und lokalem Fokus-Timer. Codex-Kontoreserven sind die erste Integration. Kein Chatclient, keine Guthaben-Einlösung. Standardhostname: **deskjockey.local**.
 
@@ -54,7 +54,7 @@ Die Default-Firmware hat lokale Mock-Daten und benötigt keine Bridge/WLAN. **Er
 
 Beim ersten Start fünf Ziele antippen. USB `d`: Display-/Rohwerttest; `c`: Kalibrierung; `h`: freier Heap. Horizontal wischen wechselt zwischen Limits, Fokus, Uhr und Übersicht. Vertikal wischen wechselt das Design der jeweiligen Seite. Credits/Resets öffnen Details, Reset-Liste vertikal blättern; Die Titelleiste öffnet die Einstellungen. Fokus: 25/50 wählen, Start/Pause/Fortsetzen und Beenden. Nach Stromverlust startet Fokus bewusst in Idle.
 
-Für WLAN/Bridge `firmware/include/config.example.h` nach `config.local.h` kopieren, lokal ausfüllen und erneut bauen. Secrets bleiben ignoriert; Konfiguration wird in NVS übernommen. Live ausschließlich HTTPS mit CA. Nur für lokale Mock-Daten dürfen explizit `http://...` und `DJ_MOCK_HTTP=1` gesetzt werden. Das Gerät pollt alle 30 s; der Provider im Hintergrund etwa alle 120 s. [Details und Zertifikate](docs/SETUP.md).
+Für WLAN/Bridge `firmware/include/config.example.h` nach `config.local.h` kopieren, lokal ausfüllen und erneut bauen. Secrets bleiben ignoriert; Konfiguration wird in NVS übernommen. Live ausschließlich HTTPS mit CA. Nur für lokale Mock-Daten dürfen explizit `http://...` und `DJ_MOCK_HTTP=1` gesetzt werden. Im optionalen Bridge-Modus ruft das Gerät den Cache alle 30 Sekunden ab. Der Bridge-Provider aktualisiert diesen standardmäßig etwa alle 120 Sekunden. [Details und Zertifikate](docs/SETUP.md).
 
 ## Echter Account – ausdrücklich durch den Nutzer
 
