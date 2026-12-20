@@ -1,0 +1,155 @@
+{
+  "checked_at_utc": "2026-12-20T22:10:06.258833+00:00",
+  "firmware_sha256": "38a8a6314efa353c7f944419d9cb7639f84ae59e6dd919a23c1d7e5cb5d1cd28",
+  "usb": "status queries only",
+  "mock": false,
+  "events": [
+    "rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)",
+    "DeskJockey render bands: checked=true scenes=18 row_mismatches=0 buffer=19200",
+    "DeskJockey transport stage=done status=200 tls_error=0 elapsed_ms=10865 stack_free=9532",
+    "DeskJockey transport stage=done status=403 tls_error=0 elapsed_ms=10854 stack_free=9052",
+    "DeskJockey transport stage=done status=403 tls_error=0 elapsed_ms=10812 stack_free=9052",
+    "DeskJockey transport stage=done status=200 tls_error=0 elapsed_ms=10968 stack_free=9052",
+    "DeskJockey transport stage=done status=200 tls_error=0 elapsed_ms=10943 stack_free=9052",
+    "DeskJockey transport stage=done status=200 tls_error=0 elapsed_ms=7809 stack_free=9052",
+    "DeskJockey transport stage=done status=200 tls_error=0 elapsed_ms=7541 stack_free=9052",
+    "DeskJockey transport stage=done status=200 tls_error=0 elapsed_ms=7483 stack_free=9052",
+    "DeskJockey transport stage=done status=200 tls_error=0 elapsed_ms=7669 stack_free=9052",
+    "DeskJockey transport stage=done status=200 tls_error=0 elapsed_ms=7615 stack_free=9052"
+  ],
+  "transitions": [
+    {
+      "uptime_ms": 1551,
+      "wifi": false,
+      "clock": false,
+      "authenticated": false,
+      "direct_mode": true,
+      "live_data": false,
+      "has_limits": false,
+      "direct_reads": 0,
+      "service_status": 0
+    },
+    {
+      "uptime_ms": 5572,
+      "wifi": true,
+      "clock": false,
+      "authenticated": false,
+      "direct_mode": true,
+      "live_data": false,
+      "has_limits": false,
+      "direct_reads": 0,
+      "service_status": 0
+    },
+    {
+      "uptime_ms": 20959,
+      "wifi": true,
+      "clock": true,
+      "authenticated": false,
+      "direct_mode": true,
+      "live_data": false,
+      "has_limits": false,
+      "direct_reads": 0,
+      "service_status": 0
+    },
+    {
+      "uptime_ms": 162716,
+      "wifi": true,
+      "clock": true,
+      "authenticated": false,
+      "direct_mode": true,
+      "live_data": false,
+      "has_limits": false,
+      "direct_reads": 0,
+      "service_status": 200
+    },
+    {
+      "uptime_ms": 177997,
+      "wifi": true,
+      "clock": true,
+      "authenticated": false,
+      "direct_mode": true,
+      "live_data": false,
+      "has_limits": false,
+      "direct_reads": 0,
+      "service_status": 403
+    },
+    {
+      "uptime_ms": 213421,
+      "wifi": true,
+      "clock": true,
+      "authenticated": false,
+      "direct_mode": true,
+      "live_data": false,
+      "has_limits": false,
+      "direct_reads": 0,
+      "service_status": 200
+    },
+    {
+      "uptime_ms": 223598,
+      "wifi": true,
+      "clock": true,
+      "authenticated": true,
+      "direct_mode": true,
+      "live_data": false,
+      "has_limits": false,
+      "direct_reads": 0,
+      "service_status": 200
+    },
+    {
+      "uptime_ms": 228681,
+      "wifi": true,
+      "clock": true,
+      "authenticated": true,
+      "direct_mode": true,
+      "live_data": true,
+      "has_limits": true,
+      "direct_reads": 1,
+      "service_status": 200
+    },
+    {
+      "uptime_ms": 360614,
+      "wifi": true,
+      "clock": true,
+      "authenticated": true,
+      "direct_mode": true,
+      "live_data": true,
+      "has_limits": true,
+      "direct_reads": 2,
+      "service_status": 200
+    },
+    {
+      "uptime_ms": 487784,
+      "wifi": true,
+      "clock": true,
+      "authenticated": true,
+      "direct_mode": true,
+      "live_data": true,
+      "has_limits": true,
+      "direct_reads": 3,
+      "service_status": 200
+    },
+    {
+      "uptime_ms": 615636,
+      "wifi": true,
+      "clock": true,
+      "authenticated": true,
+      "direct_mode": true,
+      "live_data": true,
+      "has_limits": true,
+      "direct_reads": 4,
+      "service_status": 200
+    },
+    {
+      "uptime_ms": 743821,
+      "wifi": true,
+      "clock": true,
+      "authenticated": true,
+      "direct_mode": true,
+      "live_data": true,
+      "has_limits": true,
+      "direct_reads": 5,
+      "service_status": 200
+    }
+  ],
+  "verified_direct_reads": 5
+}

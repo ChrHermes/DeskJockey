@@ -1,0 +1,2 @@
+# PlatformIO 6.1.18 requires Click <8.1.8; shared developer environment.
+click==8.1.7

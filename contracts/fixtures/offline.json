@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "source": "mock",
+  "account": {
+    "id": "work",
+    "label": "Arbeit",
+    "plan": null
+  },
+  "connection": {
+    "state": "offline",
+    "fetched_at": null
+  },
+  "codex": null,
+  "calendar": {
+    "state": "disabled",
+    "events": []
+  }
+}

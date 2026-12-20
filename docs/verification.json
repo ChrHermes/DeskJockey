@@ -1,0 +1,209 @@
+{
+  "checked_at_utc": "2026-12-20T22:17:53.053583+00:00",
+  "python_tests_passed": 63,
+  "cpp_suite": "passed",
+  "platformio": {
+    "dj28-ili9341": {
+      "ram_bytes": 50872,
+      "flash_bytes": 1040781,
+      "firmware_sha256": "c5be95a211a63d0a89a69c29f7a19ea900c5b321ea51862b56f3918d5b595382"
+    },
+    "dj28-st7789": {
+      "ram_bytes": 50872,
+      "flash_bytes": 1040725,
+      "firmware_sha256": "d37ac82e40147dbf48902dfe325304ba41a7510088cf37a14af29ac3d7740b93"
+    },
+    "dj28-ili9341-standalone": {
+      "ram_bytes": 51888,
+      "flash_bytes": 1235689,
+      "firmware_sha256": "7a97b370aa32638400eedfc4af62fa6e04e85c62a9e80a090d15ab1966c9e397"
+    }
+  },
+  "docker": {
+    "linux/arm64": "build, authenticated mock HTTP, restart passed",
+    "linux/amd64": "build, pinned CLI, authenticated mock HTTP passed"
+  },
+  "hardware": {
+    "chip": "ESP32-D0WD-V3 rev3.1",
+    "flash_bytes": 4194304,
+    "lcd_revision": "ILI9341 identified via indexed D3 ID 93 41; printed PCB revision unknown",
+    "original_backup_verified": true,
+    "firmware_uploaded": true,
+    "display_touch_network_tests": "mock display/touch/flicker visually confirmed; standalone WLAN reconnect, NTP and HTTPS guards verified; full color/swipe/duration tests open",
+    "two_hour_test": "open"
+  },
+  "live_account_test": "5 verified numeric snapshots before upgrade (docs/qr-renew-device-test.json); updated firmware 1 verified read before reboot (docs/account-device-test.json); after reboot: 2 verified direct snapshots with numeric limit data during test",
+  "source_sha256": {
+    "firmware/src/main.cpp": "47791d8be46bf4e65f9495fabb8b4e79277e3173da0c146f77826eee7576f866",
+    "firmware/include/logic.h": "bafffaff082b4ee3184c7449b4277a152e5cecb4d2d1d9eee7f36ca681cac248",
+    "firmware/include/snapshot.h": "40d4abe23350b7e63a75e2c84f187e6b2edd235f1a067f1379d9307d164b9dcd",
+    "bridge/app/main.py": "29c85bc937f06ad5842e560e3d1f89e2a6063d74d2bc8629b6392ba0d6d4483c",
+    "bridge/app/service.py": "bed97d5ee271772e8b4458af1baad029cc8dd8a364ae3e2ed46b2165648c671b",
+    "contracts/snapshot-v1.schema.json": "4b3a7c0bd3c3ffa41c449528c89d335dcd6c176b682bbb3527465e02f1edac80",
+    "tools/package-lock.json": "0cc2c3459d9c1a6330a7091f298a056ee19a0d82d8771d04e24094557ecbe9b2",
+    "firmware/platformio.ini": "8866381e18e4ff06a583cddd909afbc0e93c6b331a18816bfa9ccd80e8a11832",
+    "firmware/include/render_clock.h": "637dda7a0b9294b7da6bd2ac6744a7f32dd600fe7435fff25da413f15cafdba3",
+    "scripts/export_arduino.py": "824482ba64f19b37da59067cf742d98959489247a6fc731eff271cce10c69867",
+    "firmware/src/net/standalone.cpp": "1953f232e6668a6665fb97cb128b79bd92b4c8aa8feb3ab557c1dc80aec0c869",
+    "firmware/include/net/direct_mapping.h": "56328b8783070bb8235c199d9d4d796097228fd64e5707aa1435fdb66ab6c9e8",
+    "firmware/include/net/standalone.h": "b3c7d305f29d5ea2a1af7431b06f5c0e152b3d9bdff9fdf493fb86c69be5ae7f",
+    "firmware/include/net/web_page.h": "cbd0f253debe7a932d8d367a9f14bcc8a615d5b3be3a90eb12c0ab105ee09802",
+    "firmware/test/test_web_transport.cjs": "f590da5fe86ceba7ac076346fe3ec38a40ecd9c878cc3da900c4ff51d66e68d2",
+    "scripts/watch_device.py": "c11b8493c7411f64943304852ea5482a3fc58ac406d10003d2d78b82d89b5245",
+    "scripts/test.sh": "70cd57b434483f4fefefb9755f748c24ff20026fe903a2807cd3c19f76439635",
+    "firmware/include/net/auth_poll.h": "939c0d715ce1f041648ee08b6a816a5a2d0cde530950623be2bf0c63f7a7353e",
+    "firmware/test/test_direct.cpp": "eb997dc738b8322a665114867a464bfe47f3c9379657869dc6ca033ad4784cba",
+    "bridge/app/setup_helper.py": "c703cef5048634747e523436d9c43ee29219904f98b958c9fc2a8fef75d80b2a",
+    "bridge/tests/test_setup_helper.py": "2c2f358abbde1e328497c20ef461fe2a111efe7b06cb2f002fe0314661d0a517",
+    "scripts/DeskJockey-einrichten.command": "4c850eb14d3cc8ae47f9b0c385cf1dde336d1d0e49abd265e0087389aa671987",
+    "firmware/include/net/provider_roots.h": "ed63188f33c9308e62bc921a3b57c188cd490ff353228339c2e8940480c046cf",
+    "scripts/prepare_device_tls.py": "483f8925dec684a118c3acbceb5c524ae2c720713da1f4a46a437dd633c92793",
+    "firmware/include/net/qr_matrix.h": "55322989157fd178d8e82555200d69949d3e640d12bb89dce8c7952a573f00c9",
+    "firmware/include/net/setup_flow.h": "9bca704752bc88df56cbeea687ac353547b2cfd781dd2a8e8e550f3ad089cc86",
+    "firmware/test/test_qr.py": "6feeeeb7d3f695a522e9e89a50e339cd20c88c242da21b89bd979599e4be7360",
+    "firmware/include/net/session_store.h": "5b1df2e7d996e0c953b243c09474d61d96432e891a0a34520bc0ac27897b656e",
+    "firmware/include/net/clip.h": "2b50e723779cbbde5a97bbf094efac7a125e5648f8c8a78a5693fa60a70003b0",
+    "firmware/test/test_logic.cpp": "afe1d3a990b43aa919cfe278a6febff4324028969fbc7550a7ff5f64caa5848e"
+  },
+  "arduino_cli": {
+    "dj28-ili9341": {
+      "cli_version": "1.2.2",
+      "core_version": "2.0.17",
+      "result": "passed after flicker fix",
+      "flash_bytes": 1015197,
+      "ram_bytes": 50760
+    },
+    "dj28-st7789": {
+      "cli_version": "1.2.2",
+      "core_version": "2.0.17",
+      "result": "passed after flicker fix",
+      "flash_bytes": 1015105,
+      "ram_bytes": 50760
+    },
+    "dj28-ili9341-standalone": {
+      "cli_version": "1.2.2",
+      "core_version": "2.0.17",
+      "result": "passed with QR setup",
+      "flash_bytes": 1210005,
+      "ram_bytes": 51760
+    }
+  },
+  "device_bringup": {
+    "controller_family": "ILI9341",
+    "id4_indexed_hex": "41 00 93 41",
+    "identification_evidence": "docs/lcd-probe.json",
+    "firmware_profile": "dj28-ili9341-mock",
+    "upload_result": "passed; esptool write digests verified",
+    "upload_speed": 115200,
+    "offline_mock_forced": true,
+    "rebuild_artifact_sha256": "db13c7b14909147960ead9824f744b22eed58e856f47d376c671d87b60db4d88",
+    "artifact_note": "Flicker-fix artifact copied immediately after successful upload; esptool verified written-region digests.",
+    "calibration": "five physical points; validated and saved",
+    "user_visual_confirmation": "mock display visible",
+    "interaction_evidence": "docs/mock-device-test.json",
+    "restart_evidence": "docs/mock-restart-test.json",
+    "two_hour_test": "not performed",
+    "firmware_sha256": "db13c7b14909147960ead9824f744b22eed58e856f47d376c671d87b60db4d88",
+    "visual_touch_acceptance": "mock display, calibration, navigation and flicker-free countdown confirmed by user"
+  },
+  "flicker_fix": {
+    "cause": "unconditional 1 Hz full-screen erase and direct redraw",
+    "video_observation": "text partly missing at ~0.75 and ~1.75 seconds",
+    "rendering": "single RGB332 sprite 320x240, completed frame transfer only",
+    "pixel_buffer_bytes": 76800,
+    "static_view": "redraw only on invalidation",
+    "clock_views": "up to 1 Hz with buffered transfer",
+    "upload": "passed; esptool digests verified",
+    "uploaded_artifact_sha256": "db13c7b14909147960ead9824f744b22eed58e856f47d376c671d87b60db4d88",
+    "on_device_evidence": "docs/flicker-device-test.json",
+    "visual_acceptance": "user confirmed: display and countdown remain stable",
+    "cpp_regression": "static mock 60s=one frame, invalidation, timed refresh, millis rollover passed",
+    "on_device_result": "buffer allocated; unchanged mock view retained one frame for ~88 s; physical page change and running focus then observed; heap constant 220272 B across samples"
+  },
+  "standalone": {
+    "architecture": "native experimental direct Codex provider; bridge optional",
+    "user_choice": "display QR setup and OpenAI device code in browser without PC software",
+    "oauth_storage": "AES-256-GCM in NVS for refresh token and account id; access token in RAM",
+    "upstream_reference": "openai/codex rust-v0.179.0 d87013953bd3d917a546894a1c92ad5926d7f200",
+    "tls_identity": "local self-signed device identity; no OS trust changes",
+    "public_roots": "direct: full PEM GTS Root R4, ISRG Root X1 and X2 from certifi 2026.11.20; optional bridge: original 113-root compact bundle",
+    "build": "standalone, regular ILI9341, regular ST7789 passed",
+    "hardware": "standalone flashed; saved WLAN reconnects automatically; NTP synchronized; user confirmed native web UI reachable",
+    "live_account": "5 verified numeric snapshots before upgrade (docs/qr-renew-device-test.json); updated firmware 1 verified read before reboot (docs/account-device-test.json); after reboot: 2 verified direct snapshots with numeric limit data during test",
+    "limitations": [
+      "experimental usage API",
+      "key inside private firmware; no hardware flash encryption",
+      "full duration tests open"
+    ],
+    "web_security_tests": "6 on-device HTTPS tests passed; pairing/Origin/Host guards enforced",
+    "web_test_evidence": "docs/standalone-web-tests.json",
+    "network_evidence": "docs/banded-tls-device-test.json",
+    "uploaded_firmware_sha256": "7a97b370aa32638400eedfc4af62fa6e04e85c62a9e80a090d15ab1966c9e397",
+    "short_soak": "30 min technical observation; WLAN and NTP ready in final sample; heap 109512 B, min 42756 B; max render 74893 us; not a two-hour or live-login acceptance",
+    "browser_acceptance": "verified HTTPS transport tests passed; personal browser pairing/login after update pending",
+    "live_check_evidence": "docs/restored-device-test.json",
+    "fetch_fix": {
+      "upload": "passed; esptool verified write digests",
+      "serial_port": "/dev/cu.usbserial-10",
+      "changes": [
+        "single queued TLS context; LRU eviction disabled; idle preconnection deadline",
+        "station hostname assigned before WiFi.mode; actual netif name verified",
+        "serialized browser requests and completion-based polling",
+        "single reusable RGB332 320x60 band; four completed transfers per frame",
+        "18-scene row checksum equivalence self-test before WiFi; no probe pixels displayed",
+        "worker stack 16 KiB, HTTPS stack 10 KiB; low-water marks recorded"
+      ],
+      "tests": "24/24 real HTTPS requests with two parallel clients passed after banded rendering; no SSL allocation failure in this run",
+      "live_account": "re-login required after authorized firmware update",
+      "hardware_evidence": "docs/banded-tls-device-test.json",
+      "hostname": "actual station netif name verified as deskjockey after ordering correction",
+      "web_evidence": "docs/banded-tls-web-tests.json",
+      "remaining": "visual confirmation and fresh ChatGPT login/live values pending; no full duration acceptance"
+    },
+    "rendering": {
+      "pixel_buffer_bytes": 19200,
+      "bands": 4,
+      "color_depth_bits": 8,
+      "reference_scenes": 20,
+      "row_mismatches": 0,
+      "reference_rows": 4800,
+      "evidence": "docs/restored-device-test.json"
+    },
+    "login_restart_fix": {
+      "cause": "CPU0 idle task watchdog during long synchronous outgoing TLS work; panic address decoded as task_wdt_isr",
+      "scheduling": "both standalone TLS tasks at idle priority; watchdog remains enabled with unchanged default timeout",
+      "outgoing_handshake_timeout_seconds": 30,
+      "actual_device_code_http_status": 200,
+      "actual_device_code_elapsed_ms": 12562,
+      "poll_transient_recovery": "observed network reset -80 followed by successful pending polls 403 without new login/start or reboot",
+      "concurrent_web_tests": "8/8 passed during outgoing auth test",
+      "evidence": "docs/login-retry-device-test.json",
+      "prior_crash_evidence": "docs/login-crash-device-test.json",
+      "web_evidence": "docs/login-outgoing-concurrent-web-tests.json",
+      "personal_account": "verified via personal account; see docs/account-device-test.json"
+    },
+    "browser_helper": {
+      "component": "deskjockey-bridge / deskjockey-setup",
+      "launcher": "scripts/DeskJockey-einrichten.command",
+      "loopback": "http://127.0.0.1:8765/",
+      "profile": "new private temporary CODEX_HOME; no existing credentials imported",
+      "auth": "official Codex 0.179.0 browser OAuth, PKCE/state, loopback callback",
+      "handoff": "PIN-authorized device session, CSRF, verified HTTPS, bounded body, correlated receipt; tokens absent from browser and process args",
+      "cleanup": "stop app server and remove profile; helper exits after confirmation; no global logout/revocation",
+      "runtime": "optional helper; direct ESP32 runtime with persisted refresh token",
+      "tests": "12 new tests, 63 Python total, C++ and JS pass; real CLI authorization-link/callback/PKCE/state and cleanup smoke pass",
+      "hardware": "flashed and booted; saved WLAN/NTP/hostname and 18-scene raster check pass; 4/4 real HTTPS route guard tests pass",
+      "personal_auth": "first actual browser login and device credential acceptance observed; helper/callback stopped and temporary profiles removed; repeated login needed after provider TLS fix",
+      "provider_tls": "standard full-certificate chain validation; real ESP unauthenticated usage probe HTTP401 tls_error=0, 7624 ms",
+      "provider_tls_evidence": "docs/provider-pem-device-test.json",
+      "live_values": "live data verified independently via device code",
+      "completion_report": ".build/setup-helper-result.json (status booleans only, no credentials)"
+    },
+    "account_settings": {
+      "nvs": "write, decrypt and compare passed on hardware",
+      "reset": "hardware reboot, automatic token renewal and live limits passed",
+      "account_change": "host routing and synthetic replacement tested; no second real account used",
+      "ntp": "0.pool.ntp.org, 1.pool.ntp.org, 2.pool.ntp.org"
+    }
+  }
+}

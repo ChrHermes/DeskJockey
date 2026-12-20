@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "source": "mock",
+  "account": {
+    "id": "work",
+    "label": "Demo",
+    "plan": null
+  },
+  "connection": {
+    "state": "ok",
+    "fetched_at": 1797595200
+  },
+  "codex": {
+    "five_hour": {
+      "remaining_percent": 0.25,
+      "reset_at": 1797609600
+    },
+    "weekly": {
+      "remaining_percent": 0.0,
+      "reset_at": 1797955200
+    },
+    "credits": {
+      "state": "available",
+      "balance": "123456789012345678901234567890.1234567890"
+    },
+    "banked_resets": {
+      "available_count": 30,
+      "details_complete": false,
+      "next_known_expiry_at": 1797595100,
+      "items": [
+        {
+          "title": "Lang benanntes synthetisches Reset-Guthaben",
+          "expires_at": 1797595100
+        },
+        {
+          "title": "Lang benanntes synthetisches Reset-Guthaben",
+          "expires_at": 1797598700
+        },
+        {
+          "title": "Lang benanntes synthetisches Reset-Guthaben",
+          "expires_at": 1797602300
+        },
+        {
+          "title": "Lang benanntes synthetisches Reset-Guthaben",
+          "expires_at": 1797605900
+        },
+        {
+          "title": "Lang benanntes synthetisches Reset-Guthaben",
+          "expires_at": 1797609500
+        },
+        {
+          "title": "Lang benanntes synthetisches Reset-Guthaben",
+          "expires_at": 1797613100
+        },
+        {
+          "title": "Lang benanntes synthetisches Reset-Guthaben",
+          "expires_at": 1797616700
+        },
+        {
+          "title": "Lang benanntes synthetisches Reset-Guthaben",
+          "expires_at": 1797620300
+        },
+        {
+          "title": "Lang benanntes synthetisches Reset-Guthaben",
+          "expires_at": 1797623900
+        },
+        {
+          "title": "Lang benanntes synthetisches Reset-Guthaben",
+          "expires_at": 1797627500
+        },
+        {
+          "title": "Lang benanntes synthetisches Reset-Guthaben",
+          "expires_at": 1797631100
+        },
+        {
+          "title": "Lang benanntes synthetisches Reset-Guthaben",
+          "expires_at": 1797634700
+        }
+      ]
+    },
+    "limit_status": null,
+    "spend_control_reached": null,
+    "ordinary_usage_allowed": null
+  },
+  "calendar": {
+    "state": "disabled",
+    "events": []
+  }
+}

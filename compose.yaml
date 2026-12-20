@@ -1,0 +1,32 @@
+name: deskjockey
+services:
+  deskjockey-bridge:
+    build:
+      context: .
+      dockerfile: bridge/Dockerfile
+    init: true
+    user: "10001:10001"
+    restart: unless-stopped
+    environment:
+      DJ_PROVIDER: ${DJ_PROVIDER:-mock}
+      DJ_ACCOUNT_LABEL: ${DJ_ACCOUNT_LABEL:-Arbeit}
+      DJ_CODEX_HOME: /auth/work
+      DJ_TOKEN_FILE: /run/secrets/device-token
+    ports:
+      - "${DJ_BIND:-127.0.0.1}:${DJ_PORT:-8742}:8742"
+    volumes:
+      - deskjockey-auth:/auth
+    secrets:
+      - source: device-token
+        target: device-token
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=32m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+secrets:
+  device-token:
+    file: ./secrets/device-token
+volumes:
+  deskjockey-auth:

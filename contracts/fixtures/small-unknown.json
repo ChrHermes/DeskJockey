@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "source": "mock",
+  "account": {
+    "id": "work",
+    "label": "Demo",
+    "plan": null
+  },
+  "connection": {
+    "state": "ok",
+    "fetched_at": 1797595200
+  },
+  "codex": {
+    "five_hour": {
+      "remaining_percent": 0.25,
+      "reset_at": 1797609600
+    },
+    "weekly": {
+      "remaining_percent": 0.0,
+      "reset_at": 1797955200
+    },
+    "credits": {
+      "state": "unknown",
+      "balance": null
+    },
+    "banked_resets": {
+      "available_count": 25,
+      "details_complete": false,
+      "next_known_expiry_at": null,
+      "items": []
+    },
+    "limit_status": null,
+    "spend_control_reached": null,
+    "ordinary_usage_allowed": null
+  },
+  "calendar": {
+    "state": "disabled",
+    "events": []
+  }
+}

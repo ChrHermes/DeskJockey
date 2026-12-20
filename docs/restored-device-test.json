@@ -1,0 +1,86 @@
+{
+  "checked_at_utc": "2026-12-20T22:17:53.053583+00:00",
+  "firmware_sha256": "7a97b370aa32638400eedfc4af62fa6e04e85c62a9e80a090d15ab1966c9e397",
+  "usb": "hardware reset then status queries only",
+  "mock": false,
+  "events": [
+    "rst:0x1 (POWERON_RESET),boot:0x17 (SPI_FAST_FLASH_BOOT)",
+    "DeskJockey render bands: checked=true scenes=20 row_mismatches=0 buffer=19200",
+    "DeskJockey transport stage=done status=200 tls_error=0 elapsed_ms=10872 stack_free=9316",
+    "DeskJockey transport stage=done status=200 tls_error=0 elapsed_ms=8134 stack_free=9316",
+    "DeskJockey transport stage=done status=200 tls_error=0 elapsed_ms=7705 stack_free=9316"
+  ],
+  "transitions": [
+    {
+      "uptime_ms": 1735,
+      "wifi": false,
+      "clock": false,
+      "authenticated": false,
+      "direct_mode": true,
+      "live_data": false,
+      "has_limits": false,
+      "saved": false,
+      "restoring": false,
+      "storage_error": false,
+      "direct_reads": 0,
+      "service_status": 0
+    },
+    {
+      "uptime_ms": 5614,
+      "wifi": true,
+      "clock": true,
+      "authenticated": false,
+      "direct_mode": true,
+      "live_data": false,
+      "has_limits": false,
+      "saved": true,
+      "restoring": true,
+      "storage_error": false,
+      "direct_reads": 0,
+      "service_status": 0
+    },
+    {
+      "uptime_ms": 21147,
+      "wifi": true,
+      "clock": true,
+      "authenticated": true,
+      "direct_mode": true,
+      "live_data": false,
+      "has_limits": false,
+      "saved": true,
+      "restoring": false,
+      "storage_error": false,
+      "direct_reads": 0,
+      "service_status": 200
+    },
+    {
+      "uptime_ms": 26168,
+      "wifi": true,
+      "clock": true,
+      "authenticated": true,
+      "direct_mode": true,
+      "live_data": true,
+      "has_limits": true,
+      "saved": true,
+      "restoring": false,
+      "storage_error": false,
+      "direct_reads": 1,
+      "service_status": 200
+    },
+    {
+      "uptime_ms": 152513,
+      "wifi": true,
+      "clock": true,
+      "authenticated": true,
+      "direct_mode": true,
+      "live_data": true,
+      "has_limits": true,
+      "saved": true,
+      "restoring": false,
+      "storage_error": false,
+      "direct_reads": 2,
+      "service_status": 200
+    }
+  ],
+  "verified_direct_reads": 2
+}

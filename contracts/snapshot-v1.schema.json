@@ -1,0 +1,373 @@
+{
+  "$defs": {
+    "Account": {
+      "properties": {
+        "id": {
+          "default": "work",
+          "maxLength": 32,
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "default": "Arbeit",
+          "maxLength": 32,
+          "title": "Label",
+          "type": "string"
+        },
+        "plan": {
+          "anyOf": [
+            {
+              "maxLength": 48,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Plan"
+        }
+      },
+      "title": "Account",
+      "type": "object"
+    },
+    "Calendar": {
+      "properties": {
+        "state": {
+          "default": "disabled",
+          "enum": [
+            "disabled",
+            "ok",
+            "stale",
+            "auth_required",
+            "error"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/CalendarEvent"
+          },
+          "maxItems": 3,
+          "title": "Events",
+          "type": "array"
+        }
+      },
+      "title": "Calendar",
+      "type": "object"
+    },
+    "CalendarEvent": {
+      "properties": {
+        "start_at": {
+          "title": "Start At",
+          "type": "integer"
+        },
+        "end_at": {
+          "title": "End At",
+          "type": "integer"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 96,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        }
+      },
+      "required": [
+        "start_at",
+        "end_at"
+      ],
+      "title": "CalendarEvent",
+      "type": "object"
+    },
+    "Codex": {
+      "properties": {
+        "five_hour": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Window"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "weekly": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Window"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "credits": {
+          "$ref": "#/$defs/Credits"
+        },
+        "banked_resets": {
+          "$ref": "#/$defs/Resets"
+        },
+        "limit_status": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limit Status"
+        },
+        "spend_control_reached": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spend Control Reached"
+        },
+        "ordinary_usage_allowed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ordinary Usage Allowed"
+        }
+      },
+      "title": "Codex",
+      "type": "object"
+    },
+    "Connection": {
+      "properties": {
+        "state": {
+          "default": "loading",
+          "enum": [
+            "ok",
+            "stale",
+            "offline",
+            "auth_required",
+            "loading",
+            "error"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "fetched_at": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fetched At"
+        }
+      },
+      "title": "Connection",
+      "type": "object"
+    },
+    "Credits": {
+      "properties": {
+        "state": {
+          "default": "unknown",
+          "enum": [
+            "available",
+            "empty",
+            "unlimited",
+            "unavailable",
+            "unknown"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "balance": {
+          "anyOf": [
+            {
+              "maxLength": 96,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Balance"
+        }
+      },
+      "title": "Credits",
+      "type": "object"
+    },
+    "ResetItem": {
+      "properties": {
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "expires_at": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expires At"
+        }
+      },
+      "title": "ResetItem",
+      "type": "object"
+    },
+    "Resets": {
+      "properties": {
+        "available_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Available Count"
+        },
+        "details_complete": {
+          "default": false,
+          "title": "Details Complete",
+          "type": "boolean"
+        },
+        "next_known_expiry_at": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Known Expiry At"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/ResetItem"
+          },
+          "maxItems": 12,
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "title": "Resets",
+      "type": "object"
+    },
+    "Window": {
+      "properties": {
+        "remaining_percent": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Remaining Percent"
+        },
+        "reset_at": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reset At"
+        }
+      },
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "source": {
+      "enum": [
+        "live",
+        "mock"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "account": {
+      "$ref": "#/$defs/Account"
+    },
+    "connection": {
+      "$ref": "#/$defs/Connection"
+    },
+    "codex": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Codex"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "calendar": {
+      "$ref": "#/$defs/Calendar"
+    }
+  },
+  "required": [
+    "source"
+  ],
+  "title": "Snapshot",
+  "type": "object"
+}
