@@ -61,6 +61,11 @@ int main() {
   assert(!hasLiveLimits(probe.as<JsonVariantConst>()));
   assert(out["codex"]["five_hour"]["remaining_percent"] == 87);
   assert(out["codex"]["weekly"]["remaining_percent"] == 41);
+  assert(out["codex"]["five_hour"]["reset_at"] == 1);
+  assert(out["codex"]["weekly"]["reset_at"] == 2000000000);
+  JsonVariantConst bank = out["codex"]["banked_resets"];
+  assert(bank["items"][0]["expires_at"] == 1798131600);
+  assert(bank["next_known_expiry_at"] == 1798131600);
   assert(out["codex"]["credits"]["state"] == "available");
   assert(out["codex"]["banked_resets"]["available_count"] == 2);
   assert(out["codex"]["banked_resets"]["details_complete"] == true);
@@ -68,11 +73,16 @@ int main() {
   serializeJson(out, json);
   assert(json.find("NEVER-EXPOSE") == std::string::npos);
   assert(parseSnapshot(parsed, json.c_str(), json.size()));
+  assert(parsed["codex"]["five_hour"]["reset_at"] == 1);
+  assert(parsed["codex"]["weekly"]["reset_at"] == 2000000000);
+  raw["rate_limit"]["secondary_window"]["reset_at"] = nullptr;
   details.clear();
   mapDirectSnapshot(out, raw.as<JsonVariantConst>(),
                     details.as<JsonVariantConst>(), 1797595200, "Arbeit");
   assert(out["codex"]["banked_resets"]["available_count"] == 2);
   assert(out["codex"]["banked_resets"]["details_complete"] == false);
+  assert(out["codex"]["five_hour"]["reset_at"].isNull());
+  assert(out["codex"]["weekly"]["reset_at"] == 2000000000);
   raw["rate_limit"]["secondary_window"]["limit_window_seconds"] = nullptr;
   mapDirectSnapshot(out, raw.as<JsonVariantConst>(),
                     details.as<JsonVariantConst>(), 1, "Arbeit");

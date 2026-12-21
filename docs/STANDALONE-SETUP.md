@@ -30,7 +30,7 @@ Nach einem erfolgreichen Login sollte in den Einstellungen **Anmeldung gespeiche
 
 Wische nach links für die nächste und nach rechts für die vorige Seite. Von den Limits kommst du mit einem Wisch nach rechts direkt zur Übersicht.
 
-- **Limits** zeigt den Rest für fünf Stunden und die Woche. Bei Retro beginnt die Skala links mit Rot und geht über Orange und Gelb nach Grün. Links unten öffnest du die Credits, rechts das Reset-Guthaben.
+- **Limits** zeigt den Rest für fünf Stunden und die Woche. Unter jedem Limit stehen die Restzeit bis zum Reset sowie Wochentag, Datum und Uhrzeit in Berliner Zeit. Die Restzeit wird auf volle Minuten aufgerundet. In der letzten Minute erscheint „Reset in <1 min“. „Termin erreicht“ bleibt stehen, bis der Dienst einen neuen Termin meldet. Fehlt die Zeitangabe vom Dienst, erscheint „Reset unbekannt“. Bei Retro beginnt die Skala links mit Rot und geht über Orange und Gelb nach Grün. Links unten öffnest du die Credits, rechts das Reset-Guthaben.
 - **Fokus** bietet 25 oder 50 Minuten. Der Timer läuft weiter, während du auf einer anderen Seite bist.
 - **Uhr** zeigt Ortszeit und Datum für Berlin einschließlich Sommerzeit. Vor der ersten Synchronisation bleiben die Uhrzeit und das Datum offen.
 - **Übersicht** zeigt die Uhr links, Fokus rechts und die zwei Limitwerte darunter. Tippe auf einen Bereich, um die Details zu öffnen. Der Timer ändert dabei seinen Zustand nicht.

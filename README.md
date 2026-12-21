@@ -16,7 +16,7 @@ Auf ausdrücklichen Nutzerwunsch gibt es zusätzlich einen **experimentellen Dir
 
 Die Übersicht zeigt die Uhr mit Datum, den Fokus-Timer und beide Kontoreserven. Tippe auf einen Bereich, um die zugehörige Seite zu öffnen. Die Titelleiste führt in die Einstellungen. Im Standalone-Profil übernimmt **Fuer alle** das aktuelle Design für alle vier Seiten.
 
-Die Vorschau verwendet Beispieldaten. Von oben nach unten siehst du Mint, Retro, Signal, Papier und Orbit. Die Spalten zeigen Limits, Fokus, Uhr und Übersicht.
+Die Vorschau verwendet Beispieldaten. Von oben nach unten siehst du Mint, Retro, Signal, Papier und Orbit. Die Spalten zeigen Limits, Fokus, Uhr und Übersicht. Auf der Limits-Seite steht bei jedem Zeitfenster, wie lange es bis zum Reset dauert und an welchem Tag und zu welcher Uhrzeit er stattfindet (Berliner Zeit).
 
 ![Alle 20 Displayansichten](docs/display-preview.png)
 

@@ -54,7 +54,9 @@ inline int64_t utcExpiry(JsonVariantConst v) {
   return (int64_t(era) * 146097 + doe - 719468) * 86400 + h * 3600 + mi * 60 +
          s - offset;
 }
-inline void setTimestamp(JsonVariant dst, int64_t stamp) {
+// Keep the ArduinoJson member proxy so set() creates missing fields.
+template <typename Member>
+inline void setTimestamp(Member &&dst, int64_t stamp) {
   if (stamp < 0)
     dst.set(nullptr);
   else

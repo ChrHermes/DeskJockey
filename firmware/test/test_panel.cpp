@@ -10,6 +10,7 @@
 #include <ctime>
 #include <iostream>
 #include <string>
+#include <vector>
 #define PROGMEM
 #include "Font16.c"
 #include "Font32rle.c"
@@ -37,9 +38,6 @@ JsonDocument data;
 bool accountWarning() { return false; }
 string ageText() { return "28s"; }
 string shortText(string s, int n) { return s.substr(0, n); }
-string dateText(JsonVariantConst v) {
-  return v == 1 ? "137 min" : "23.12. 11:30";
-}
 
 struct Screen {
   unsigned short a[240][320];
@@ -92,7 +90,9 @@ struct Screen {
     return n * size;
   }
 } canvas;
+std::vector<string> drawnText;
 void text(string s, int x, int y, int f = 2) {
+  drawnText.push_back(s);
   int t = canvas.size;
   assert(x >= 0 && x + canvas.textWidth(s, f) <= 320);
   for (int c : s) {
@@ -128,6 +128,7 @@ void text(string s, int x, int y, int f = 2) {
 }
 #include "panel.h"
 void drawPage(int p) {
+  drawnText.clear();
   canvas.fillRect(0, 0, 320, 240, panel::colors.bg);
   switch (p) {
   case Limits:
@@ -161,6 +162,17 @@ int main(int argc, char **argv) {
   assert(panel::percent(.25f) == "<1%" && panel::percent(-1) == "--");
   for (theme = 0; theme < DesignCount; theme++) {
     panel::selectDesign();
+    data["codex"]["five_hour"]["reset_at"] = 1797852600;
+    data["codex"]["weekly"]["reset_at"] = 1798021800;
+    drawPage(Limits);
+    for (auto line : {"Reset in 2 h 17 min", "Mo, 21.12.  12:30 Uhr",
+                      "Reset in 2 T 1 h 17 min", "Mi, 23.12.  11:30 Uhr"})
+      assert(std::count(drawnText.begin(), drawnText.end(), line) == 1);
+    for (int delta : {-1, 0, 59, 3600, 604740, 8639940}) {
+      data["codex"]["five_hour"]["reset_at"] = panel::frameTime + delta;
+      data["codex"]["weekly"]["reset_at"] = panel::frameTime + delta;
+      drawPage(Limits);
+    }
     for (float n : {0.f, 0.5f, 7.f, 100.f}) {
       data["codex"]["five_hour"]["remaining_percent"] = n;
       data["codex"]["weekly"]["remaining_percent"] = n;
@@ -174,7 +186,7 @@ int main(int argc, char **argv) {
   focus.remaining = 1042000;
   deserializeJson(
       data,
-      R"({"source":"mock","connection":{"state":"ok"},"codex":{"five_hour":{"remaining_percent":87,"reset_at":1},"weekly":{"remaining_percent":24,"reset_at":2},"credits":{"state":"available","balance":"125.50"},"banked_resets":{"available_count":2}}})");
+      R"({"source":"mock","connection":{"state":"ok"},"codex":{"five_hour":{"remaining_percent":87,"reset_at":1797852600},"weekly":{"remaining_percent":24,"reset_at":1798021800},"credits":{"state":"available","balance":"125.50"},"banked_resets":{"available_count":2}}})");
   constexpr int w = 332 * PageCount + 12, h = 252 * DesignCount + 12;
   printf("P6\n%d %d\n255\n", w, h);
   static Screen screens[DesignCount][PageCount];

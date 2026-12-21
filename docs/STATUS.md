@@ -323,3 +323,11 @@ Erste Standalone-Builds erfolgreich (ca. 1,195 MB Flash, 51,4 kB statisches RAM)
 - Die neue Standalone-Firmware plant den nächsten Aufruf ab Start der Usage-Anfrage. Bei langen Aufrufen bleiben mindestens fünf Sekunden Pause. Fehler vergrößern die Wartezeit, numerische Retry-After-Vorgaben haben Vorrang. Die Zeitsteuerung der optionalen Bridge bleibt unverändert.
 - Drei erfolgreiche Abrufe mit numerischen Limitwerten auf dem DJ-28. Nach automatischer Wiederanmeldung starteten sie bei 16.908, 46.947 und 76.983 ms Laufzeit. Die Abstände betrugen 30,039 und 30,036 Sekunden. HTTP 200 bei allen drei Abrufen. Keine Kontowertvergleiche und keine Aussage über die Aktualisierungshäufigkeit des Dienstes selbst.
 - Alle drei PlatformIO-Profile, Arduino CLI Standalone und Hosttests bestanden. Zeitsteuerung mit langsamen Antworten, millis-Überlauf und Fehlerpausen geprüft. Messwerte in `docs/verification.json`.
+
+### Reset-Zeiten auf der Limits-Seite
+
+- Mint, Retro, Signal, Papier und Orbit zeigen pro Limit die Restzeit und den lokalen Termin mit Wochentag, Datum und Uhrzeit. Retro hat kleinere Schaltflächen mit angepasstem Touchbereich. Die 320 × 240 Pixel der simulierten Retro-Ansicht entsprechen bei identischen Beispieldaten der freigegebenen Vorlage.
+- Beim ersten Live-Test kamen die Prozentwerte an, aber beide Reset-Termine fehlten. Die Übergabe als `JsonVariant` verhinderte das Anlegen neuer Zeitfelder. Der Direktabruf schreibt jetzt über den ArduinoJson-Feldzugriff. Das korrigiert auch die Ablaufzeiten des Reset-Guthabens.
+- Die Hosttests prüfen die Zeitfelder vor und nach der Serialisierung, fehlende Termine, Restzeiten unter einer Minute, vergangene Termine, die Zeitumstellung und alle vier Zeitangaben in jedem Design.
+- Nach dem erneuten Flashen hat der DJ-28 die gespeicherte Anmeldung wiederhergestellt. Beide Reset-Zeiten ließen sich aus den Live-Daten formatieren. Drei direkte Abrufe lieferten HTTP 200 mit Startabständen von 30,004 und 30,040 Sekunden. Die 40 Testszenen auf dem Gerät zeigten keine Zeilenabweichungen. Eine Sichtprüfung der neuen Texte am physischen Display steht aus.
+- 63 Python-Tests, C++- und JavaScript-Tests, drei PlatformIO-Profile und Arduino CLI Standalone bestanden. [Messwerte](verification.json) und [Vorschau](display-preview.png).

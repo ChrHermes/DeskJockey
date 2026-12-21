@@ -41,6 +41,7 @@ struct TouchSequence {
 };
 enum Page { Limits, Timer, ClockPage, Overview, PageCount };
 enum Design { Mint, Retro, Signal, Paper, Orbit, DesignCount };
+inline int limitButtonsTop(int design) { return design == Retro ? 215 : 194; }
 inline int overviewTarget(int x, int y) {
   return y >= 132 ? Limits : x < 190 ? ClockPage : Timer;
 }

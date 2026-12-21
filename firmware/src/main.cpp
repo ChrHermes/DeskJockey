@@ -416,7 +416,7 @@ void prepareBandCanvas() {
       savedCal = calIndex;
   bool savedDiagnostic = diagnostic;
   Focus savedFocus = focus;
-  deserializeJson(data, R"({"schema_version":1,"source":"mock","account":{"label":"Renderprobe"},"connection":{"state":"ok","fetched_at":null},"codex":{"five_hour":{"remaining_percent":87,"reset_at":null},"weekly":{"remaining_percent":41,"reset_at":null},"credits":{"state":"available","balance":"125.50"},"banked_resets":{"available_count":2,"details_complete":false,"items":[{"title":"Renderprobe Reset","expires_at":null}],"next_known_expiry_at":null}}})");
+  deserializeJson(data, R"({"schema_version":1,"source":"mock","account":{"label":"Renderprobe"},"connection":{"state":"ok","fetched_at":null},"codex":{"five_hour":{"remaining_percent":87,"reset_at":1797852600},"weekly":{"remaining_percent":41,"reset_at":1798021800},"credits":{"state":"available","balance":"125.50"},"banked_resets":{"available_count":2,"details_complete":false,"items":[{"title":"Renderprobe Reset","expires_at":null}],"next_known_expiry_at":null}}})");
   auto scene = [&](int n) {
     page = n < 4 ? n / 2 : 0;
     theme = n % 2;
@@ -426,7 +426,7 @@ void prepareBandCanvas() {
       theme = (n-20) / PageCount;
       page = (n-20) % PageCount;
     }
-    panel::frameTime = n >= 20 ? 1797595200 : 0;
+    panel::frameTime = n >= 20 ? 1797844380 : 0;
     diagnostic = n == 12;
     calIndex = n == 13 ? 0 : n == 14 ? 4 : -1;
     focus = savedFocus;
@@ -706,7 +706,7 @@ void action(Gesture g, int x, int y) {
         saveSoon();
       } else
         focus.toggle(millis());
-    } else if (page == Limits && y >= (theme == Retro ? 205 : 194)) {
+    } else if (page == Limits && y >= limitButtonsTop(theme)) {
       overlay = x < 160 ? 2 : 1;
       resetOffset = 0;
     }
@@ -856,17 +856,23 @@ void loop() {
     if (c == 'h')
       Serial.printf("Heap: %u\n", ESP.getFreeHeap());
     if (c == 's') {
+      const time_t now = time(nullptr);
+      auto resetReady = [&](const char *window) {
+        LimitReset reset(now, data["codex"][window]["reset_at"] | int64_t(0));
+        return reset.absolute[0] ? "true" : "false";
+      };
       Serial.printf("DJ_DIAG "
                     "{\"uptime_ms\":%u,\"heap\":%u,\"min_heap\":%u,\"profile\":"
                     "%d,\"width\":%d,\"height\":%d,\"mock\":%s,\"calibrated\":%"
                     "s,\"calibration_target\":%d,\"page\":%d,\"theme\":%d,"
-                    "\"focus_state\":%d}\n",
+                    "\"focus_state\":%d,\"reset_5h_ready\":%s,"
+                    "\"reset_week_ready\":%s}\n",
                     millis(), ESP.getFreeHeap(), ESP.getMinFreeHeap(),
                     DJ_PROFILE, lcd.width(), lcd.height(),
                     data["source"] == "mock" ? "true" : "false",
                     calibrated ? "true" : "false",
                     calIndex < 0 ? 0 : calIndex + 1, page, theme,
-                    int(focus.state));
+                    int(focus.state), resetReady("five_hour"), resetReady("weekly"));
 #ifdef DJ_STANDALONE
       {
         auto net = standaloneView();

@@ -228,16 +228,22 @@ void dashboard() {
     String pct = percent(n);
     String label = i ? "Woche" : "5 Stunden";
     JsonVariant stamp = c[i ? "weekly" : "five_hour"]["reset_at"];
-    String reset = stamp.isNull()          ? ""
-                   : clockValid(frameTime) ? "Reset " + dateText(stamp)
-                                           : "Uhr nicht synchron";
+    LimitReset reset(frameTime, stamp | int64_t(0));
     if (theme == Retro) {
-      int y = 116 + 43 * i;
+      int y = 115 + i * 49;
       canvas.setTextColor(TFT_BLACK, silver);
       text(label, 10, y);
-      text(reset, 104, y + 5, 1);
-      retroMeter(9, y + 18, 26, 15, n);
-      text(pct, 252, y + 10, 4);
+      retroMeter(9, y + 16, 26, 12, n);
+      text(pct, 252, y + 8, 4);
+      int cy = y + 40;
+      canvas.fillCircle(15, cy, 5, navy);
+      canvas.fillCircle(15, cy, 4, TFT_WHITE);
+      canvas.drawFastVLine(15, cy - 3, 4, navy);
+      canvas.drawLine(15, cy, 17, cy + 2, navy);
+      canvas.setTextColor(navy, silver);
+      text(reset.relative, 26, cy - 3, 1);
+      canvas.setTextColor(rgb(0x282834), silver);
+      text(reset.absolute, 185, cy - 3, 1);
     } else if (theme == Orbit || theme == Paper) {
       int cx = i ? 238 : 82;
       uint16_t col = limitColor(n, i);
@@ -258,8 +264,10 @@ void dashboard() {
         centered(pct, cx, 81, 4, 2);
         meter(cx - 61, 142, 122, 5, n > 0 ? max(1, int(n * 1.22f)) : 0, col);
       }
+      canvas.setTextColor(colors.fg, colors.bg);
+      centered(reset.relative, cx, 162, 1);
       canvas.setTextColor(colors.muted, colors.bg);
-      centered(reset, cx, 166, 1);
+      centered(reset.absolute, cx, 178, 1);
     } else {
       int y = 31 + 81 * i;
       uint16_t col = limitColor(n, i);
@@ -271,9 +279,10 @@ void dashboard() {
       text(pct, 296 - canvas.textWidth(pct, 4), y + 9, 4);
       meter(22, y + 41, 274, 8, n > 0 ? max(1, int(274 * n / 100)) : 0, col,
             theme == Signal);
+      canvas.setTextColor(colors.fg, colors.card);
+      text(reset.relative, 19, y + 58, 1);
       canvas.setTextColor(colors.muted, colors.card);
-      text(reset, 22, y + 54);
-      text("frei", 272, y + 54);
+      text(reset.absolute, 174, y + 58, 1);
     }
   }
   JsonVariant b = c["banked_resets"], cr = c["credits"];
@@ -285,7 +294,7 @@ void dashboard() {
       b["available_count"].isNull() ? "--" : b["available_count"].as<String>();
   int warn =
       expiryWarning(b["next_known_expiry_at"] | int64_t(-1), time(nullptr));
-  int y = theme == Retro ? 205 : 194;
+  int y = limitButtonsTop(theme);
   button(9, y, 148, 239 - y, "Credits  " + shortText(balance, 9));
   button(163, y, 148, 239 - y,
          String(warn > 0 ? "! Resets  " : "Resets  ") + shortText(count, 5));
@@ -302,18 +311,15 @@ struct LocalClock {
   tm local{};
   bool valid;
   char hm[8] = "--:--", date[36] = "Zeit nicht synchron", seconds[4] = "--";
-  static const char *day(int i) {
-    static const char *days[] = {"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"};
-    return days[i];
-  }
   LocalClock()
       : valid(clockValid(frameTime) && localtime_r(&frameTime, &local)) {
     if (!valid)
       return;
     strftime(hm, sizeof(hm), "%H:%M", &local);
     strftime(seconds, sizeof(seconds), "%S", &local);
-    snprintf(date, sizeof(date), "%s, %02d.%02d.%04d", day(local.tm_wday),
-             local.tm_mday, local.tm_mon + 1, local.tm_year + 1900);
+    snprintf(date, sizeof(date), "%s, %02d.%02d.%04d",
+             weekdayName(local.tm_wday), local.tm_mday, local.tm_mon + 1,
+             local.tm_year + 1900);
   }
 };
 void dial(const tm &t, int cx, int cy, int r) {
@@ -387,7 +393,7 @@ void clockPage() {
       canvas.fillRoundRect(x, 207, 40, 28, 4, colors.accent);
     canvas.setTextColor(today ? colors.onAccent : colors.muted,
                         today ? colors.accent : colors.bg);
-    centered(LocalClock::day(day), x + 20, 213);
+    centered(weekdayName(day), x + 20, 213);
   }
 }
 void overview() {
