@@ -10,17 +10,29 @@ Für das DJ-28 mit ILI9341 das Profil `dj28-ili9341-standalone` verwenden. Die E
 
 1. Den WLAN-QR-Code auf dem Display mit dem Handy scannen. Dem temporären DeskJockey-WLAN auch ohne Internetzugang beitreten. Alternativ WLAN-Name und Passwort vom Display übernehmen.
 2. Am Display **Weiter** antippen und den zweiten QR-Code scannen oder **https://192.168.4.1** öffnen. Den angezeigten Anfang des SHA‑256-Fingerabdrucks mit dem lokalen Gerätezertifikat vergleichen. Bei Abweichung abbrechen.
-3. Die Display-PIN im Browser eingeben, den Namen und das Passwort des heimischen 2,4-GHz-WLANs eintragen und **WLAN verbinden** antippen. Der Direktmodus ist voreingestellt. Nach erfolgreicher Verbindung schließt das Setup-WLAN. Das Handy wieder mit dem Internet verbinden.
+3. Die Display-PIN im Browser eingeben, den Namen und das Passwort des heimischen 2,4-GHz-WLANs eintragen und **Privates WLAN verbinden** antippen. Der Direktmodus ist voreingestellt. Nach erfolgreicher Verbindung schließt das Setup-WLAN. Das Handy wieder mit dem Internet verbinden.
 
 ### WLAN wechseln, auch unterwegs
 
-1. Tippe auf die Titelleiste und dann auf **WLAN wechseln**. Ist beim Einschalten kein gespeichertes WLAN erreichbar, erscheint der WLAN-QR-Code nach rund 32 Sekunden automatisch.
-2. Scanne den Code mit dem Handy und bleibe trotz fehlender Internetverbindung im temporären DeskJockey-WLAN. Tippe am Display auf **Weiter** und scanne den zweiten QR-Code für die lokale HTTPS-Seite. Prüfe den Zertifikatsfingerabdruck wie bei der Ersteinrichtung und gib die Display-PIN ein.
-3. Trage Name und Passwort des neuen 2,4-GHz-Netzes ein und tippe auf **WLAN verbinden**. Die Anmeldung und die Datenquelle bleiben erhalten. Nach erfolgreicher Verbindung schließt der DJ-28 das Setup-WLAN. Das Handy kann dabei die Verbindung zur Seite verlieren.
+#### Arbeitsnetz zu Hause hinterlegen
 
-Der DJ-28 speichert die beiden zuletzt eingerichteten Netze. Beim Start versucht er zuerst das zuletzt eingerichtete Netz, nach etwa 16 Sekunden das andere. Bei einem falschen Passwort bleibt die bisherige Konfiguration bestehen. Prüfe nach rund 30 Sekunden die Eingabe und versuche es erneut. Das Setup-WLAN schließt nach zehn Minuten oder über **Zurueck**. Du kannst es jederzeit über die Einstellungen erneut öffnen.
+1. Lass den DJ-28 im privaten WLAN. Tippe auf die Titelleiste und auf **Web-Setup**. Öffne [deskjockey.local](https://deskjockey.local) auf einem Rechner oder Handy im selben Netz. Vergleiche den Zertifikatsfingerabdruck mit dem Display und gib die Display-PIN ein.
+2. Unter **Primär / Privat** siehst du das bisherige WLAN. Trage unter **Sekundär / Arbeit** den genauen Namen und das Passwort des zweiten 2,4-GHz-Netzes ein und tippe auf **Arbeitsnetz speichern**.
+3. Warte auf die Speicherbestätigung. Das Arbeitsnetz muss dafür nicht in Reichweite sein. Geprüft werden die Zugangsdaten erst beim Verbindungsversuch. Die aktuelle Verbindung, die Datenquelle und die Anmeldung bleiben erhalten.
 
-Die Prüfung bestätigt die WLAN-Verbindung mit IP-Adresse. Für aktuelle Limits braucht das Netz zusätzlich Internetzugang. WLANs mit vorgeschalteter Browser-Anmeldung unterstützt der Assistent nicht. **Erweitert** ist nur für Änderungen an Kontobezeichnung und Datenquelle nötig. Ein Wechsel zwischen Direkt und Bridge entfernt die lokale Anmeldung.
+Der DJ-28 versucht beim Start zuerst Privat, nach etwa 16 Sekunden Arbeit. Die beiden Netze brauchen unterschiedliche Namen. Wenn du das Arbeitsnetz erneut speicherst, ersetzt du nur den zweiten Eintrag. **Primär / Privat ändern** prüft dagegen die Verbindung und unterbricht dazu das aktuelle WLAN.
+
+#### Wenn kein gespeichertes WLAN erreichbar ist
+
+Nach rund 32 Sekunden Verbindungsversuch erscheint der Setup-QR-Code automatisch. Du kannst ihn auch über **WLAN wechseln** öffnen. Dabei pausiert die Verbindung zu anderen WLANs.
+
+1. Scanne den Code und bleibe trotz fehlender Internetverbindung im temporären DeskJockey-WLAN. Alternativ gib den Namen und das Passwort vom Display manuell ein.
+2. Tippe am Display auf **Weiter**. Öffne die lokale HTTPS-Seite über den zweiten QR-Code, prüfe den Fingerabdruck und gib die Display-PIN ein.
+3. Für das Arbeitsnetz wähle **Speichern und jetzt verbinden**. Bei Erfolg endet das Setup-WLAN. Die Browserseite kann dabei die Verbindung verlieren. Bei einem fehlgeschlagenen Test bleibt das bisherige Profil erhalten.
+
+**Zurueck** beendet das Setup-WLAN. Nach zehn Minuten schließt es automatisch. Der DJ-28 versucht anschließend wieder, ein bekanntes Netz zu erreichen. Für aktuelle Limits braucht das Netz Internetzugang. Unterstützt werden persönliche WLAN-Passwörter, keine Unternehmensanmeldung mit Benutzername und Zertifikat und keine vorgeschaltete Browser-Anmeldung.
+
+**Erweitert** ist nur für Änderungen an Kontobezeichnung und Datenquelle nötig. Ein Wechsel zwischen Direkt und Bridge entfernt die lokale Anmeldung.
 
 ### Konto im Browser bestätigen
 

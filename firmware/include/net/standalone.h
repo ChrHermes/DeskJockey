@@ -6,7 +6,7 @@ struct SetupView {
   String ssid, password, pin, address, fingerprint, state;
   uint32_t seconds = 0;
   int wifiStatus = 0, reason = 0, ssidLength = 0, passwordLength = 0;
-  bool ap = false, connected = false;
+  bool ap = false, apFailed = false, clientReady = false, connected = false;
   bool wifiTesting = false, wifiFailed = false;
   bool authenticated = false, directMode = true, liveData = false;
   String code;

@@ -1,6 +1,6 @@
 # DeskJockey · DJ-28
 
-**[Einrichten per QR-Code](docs/STANDALONE-SETUP.md)** mit der Standalone-Firmware. Bei gespeichertem WLAN am Display „QR-Code anzeigen“ antippen und die Anmeldung im Browser bei OpenAI bestätigen. Der ESP32 lädt die Limits im Direktmodus alle 30 Sekunden über WLAN. Auch zur Einrichtung ist keine PC-Software nötig. Die Anmeldung wird verschlüsselt gespeichert. Über die Titelleiste erreichst du **WLAN wechseln**, Kontowechsel und Abmeldung. Der DJ-28 merkt sich zwei WLANs und behält die Anmeldung beim [Netzwechsel](docs/STANDALONE-SETUP.md#wlan-wechseln-auch-unterwegs). Ohne erreichbares Netz erscheint der Setup-QR-Code automatisch.
+**[Einrichten per QR-Code](docs/STANDALONE-SETUP.md)** mit der Standalone-Firmware. Bei gespeichertem WLAN am Display „QR-Code anzeigen“ antippen und die Anmeldung im Browser bei OpenAI bestätigen. Der ESP32 lädt die Limits im Direktmodus alle 30 Sekunden über WLAN. Auch zur Einrichtung ist keine PC-Software nötig. Die Anmeldung wird verschlüsselt gespeichert. Über **Titelleiste → Web-Setup** kannst du das [Arbeitsnetz im Browser hinterlegen](docs/STANDALONE-SETUP.md#arbeitsnetz-zu-hause-hinterlegen). Das private WLAN bleibt verbunden und die Anmeldung bleibt erhalten. Ohne erreichbares Netz erscheint der Setup-QR-Code automatisch.
 
 DeskJockey ist ein eigenständiges Schreibtisch-Gadget mit 2,8-Zoll-Touchscreen, vier Seiten, fünf Designs und lokalem Fokus-Timer. Codex-Kontoreserven sind die erste Integration. Kein Chatclient, keine Guthaben-Einlösung. Standardhostname: **deskjockey.local**.
 

@@ -18,6 +18,7 @@
 #include <esp_https_server.h>
 #include <esp_heap_caps.h>
 #include <esp_netif.h>
+#include <esp_wifi.h>
 #include <esp_tls.h>
 #include <mbedtls/base64.h>
 #include "net/session_store.h"
@@ -35,6 +36,7 @@ const char *RESETS =
 SemaphoreHandle_t mutex;
 PublishSnapshot publish;
 SetupView view;
+WifiProfiles profiles;
 httpd_handle_t server = nullptr;
 String adminSession, csrf;
 uint32_t pairedUntil = 0, setupUntil = 0;
@@ -55,6 +57,7 @@ int64_t accessExpiry = 0, refreshedExpiry = -1;
 std::atomic<bool> busyLogin{false};
 bool mdns = false;
 std::atomic<int> disconnectReason{0};
+std::atomic<bool> setupClientReady{false};
 uint32_t disconnectedSince = 0, lastReconnect = 0;
 class Guard {
 public:
@@ -764,6 +767,9 @@ esp_err_t stateHandler(httpd_req_t *r) {
     d["wifi_failed"] = view.wifiFailed;
     d["address"] = view.address;
     d["ssid"] = ssid;
+    d["primary"] = profiles.primary.name;
+    d["secondary"] = profiles.fallback.name;
+    d["ap"] = view.ap;
     d["mode"] = mode;
     d["label"] = label;
     d["login"] = loginState;
@@ -790,6 +796,26 @@ esp_err_t stateHandler(httpd_req_t *r) {
   serializeJson(d, s);
   return respond(r, s);
 }
+// Caller holds Guard. Only the two Wi-Fi records share this NVS entry.
+bool persistProfiles(const WifiProfiles &updated, bool secondaryOnly = false) {
+  Preferences p;
+  if (!p.begin("deskjockey-net", false))
+    return false;
+  bool saved = p.putBytes("networks", &updated, sizeof(updated)) == sizeof(updated);
+  WifiProfiles verify;
+  if (saved)
+    saved = p.getBytes("networks", &verify, sizeof(verify)) == sizeof(verify) &&
+            memcmp(&updated, &verify, sizeof(verify)) == 0;
+  if (saved) {
+    if (secondaryOnly) profiles.fallback = updated.fallback;
+    else profiles = updated;
+    if (p.isKey("ssid")) p.remove("ssid");
+    if (p.isKey("password")) p.remove("password");
+  }
+  p.end();
+  return saved;
+}
+
 esp_err_t configHandler(httpd_req_t *r) {
   if (!authorized(r, true))
     return error(r, "Sitzung oder Ursprung ungueltig");
@@ -807,6 +833,36 @@ esp_err_t configHandler(httpd_req_t *r) {
        url.indexOf('?') >= 0 || String(d["bridge_token"] | "").length() < 32))
     return error(r, "Bridge benoetigt HTTPS und ein individuelles Secret",
                  "400 Bad Request");
+  String slot = d["slot"] | "primary";
+  bool secondary = slot == "secondary";
+  bool saveOnly = d["save_only"] | false;
+  if ((!d["slot"].isNull() && !d["slot"].is<const char *>()) ||
+      (slot != "primary" && !secondary) || (saveOnly && !secondary) ||
+      (secondary && !(d["wifi_only"] | false)) ||
+      (!d["save_only"].isNull() && !d["save_only"].is<bool>()))
+    return error(r, "Ungueltige WLAN-Auswahl", "400 Bad Request");
+  WifiProfile input;
+  strlcpy(input.name, s.c_str(), sizeof(input.name));
+  strlcpy(input.key, pw.c_str(), sizeof(input.key));
+  bool busy, valid, stored = false;
+  {
+    Guard g;
+    busy = view.wifiTesting;
+    WifiProfiles updated = profiles;
+    valid = updated.assign(input, secondary);
+    if (!busy && valid && saveOnly)
+      stored = persistProfiles(updated, true);
+  }
+  if (busy)
+    return error(r, "WLAN-Pruefung laeuft", "409 Conflict");
+  if (!valid)
+    return error(r, "Erst Privat einrichten und unterschiedliche WLAN-Namen verwenden",
+                 "400 Bad Request");
+  if (saveOnly) {
+    if (!stored)
+      return error(r, "WLAN konnte nicht gespeichert werden", "500 Internal Server Error");
+    return respond(r, "{\"ok\":true,\"saved\":true}");
+  }
   if (!d["mode"].is<const char *>())
     d["wifi_only"] = true;
   String cfg;
@@ -960,13 +1016,48 @@ void startServer() {
     httpd_register_uri_handler(server, &u);
   }
 }
+// Keep the radio on one channel throughout phone association and DHCP.
+bool startHotspot(const String &name, const String &pass) {
+  WiFi.setAutoReconnect(false);
+  WiFi.disconnect();
+  if (!WiFi.mode(WIFI_AP)) return false;
+  wifi_config_t config{};
+  config.ap.ssid_len = name.length();
+  memcpy(config.ap.ssid, name.c_str(), name.length());
+  memcpy(config.ap.password, pass.c_str(), pass.length());
+  config.ap.authmode = WIFI_AUTH_WPA2_PSK;
+  config.ap.pairwise_cipher = WIFI_CIPHER_TYPE_CCMP;
+  config.ap.channel = 6;
+  config.ap.max_connection = 2;
+  config.ap.beacon_interval = 100;
+  if (esp_wifi_set_config(WIFI_IF_AP, &config) != ESP_OK) return false;
+  auto *ap = esp_netif_get_handle_from_ifkey("WIFI_AP_DEF");
+  for (int i = 0; ap && i < 30; ++i) {
+    esp_netif_dhcp_status_t status;
+    if (esp_netif_dhcps_get_status(ap, &status) == ESP_OK &&
+        status == ESP_NETIF_DHCP_STARTED &&
+        WiFi.softAPIP() == IPAddress(192,168,4,1) && WiFi.softAPSSID() == name)
+      return true;
+    vTaskDelay(pdMS_TO_TICKS(50));
+  }
+  return false;
+}
 void openSetup(bool startAP) {
-  String pass = randomHex(6), pin = String(100000 + esp_random() % 900000),
+  String pass = "Dj" + randomHex(6), pin = String(100000 + esp_random() % 900000),
          name = "DeskJockey-" + String(uint16_t(ESP.getEfuseMac()), HEX) + "-" +
                 randomHex(1);
   if (startAP) {
-    WiFi.mode(WIFI_AP_STA);
-    WiFi.softAP(name.c_str(), pass.c_str(), 6, false, 2);
+    setupClientReady = false;
+    bool ready = startHotspot(name, pass);
+    Serial.printf("DeskJockey setup AP ready=%d channel=%d\n", int(ready), int(WiFi.channel()));
+    if (!ready) {
+      WiFi.mode(WIFI_STA);
+      WiFi.setAutoReconnect(true);
+      Guard g;
+      view.apFailed = true;
+      view.state = "Setup-WLAN nicht bereit";
+      return;
+    }
   }
   {
     Guard g;
@@ -975,6 +1066,7 @@ void openSetup(bool startAP) {
     adminSession = "";
     pairAttempts = 0;
     view.pin = pin;
+    view.apFailed = false;
     view.ap = startAP;
     view.ssid = startAP ? name : "";
     view.password = startAP ? pass : "";
@@ -982,32 +1074,30 @@ void openSetup(bool startAP) {
     view.address = startAP ? "https://192.168.4.1" : "https://deskjockey.local";
   }
 }
-WifiProfiles profiles;
 WifiTrial trial;
 WifiProfile candidate;
 JsonDocument trialConfig;
 bool fallbackActive = false, keepAP = false, offeredAP = false;
 
 void connectProfile(const WifiProfile &profile) {
+  WifiProfile copy;
+  {
+    Guard g;
+    copy = profile;
+  }
   lastReconnect = millis();
-  WiFi.begin(profile.name, profile.key);
+  WiFi.begin(copy.name, copy.key);
 }
 
 bool storeNetwork() {
-  WifiProfiles updated = profiles.updated(candidate);
-  Preferences p;
-  if (!p.begin("deskjockey-net", false))
-    return false;
-  if (p.putBytes("networks", &updated, sizeof(updated)) != sizeof(updated)) {
-    p.end();
-    return false;
-  }
-  profiles = updated;
-  fallbackActive = false;
-  if (p.isKey("ssid")) p.remove("ssid");
-  if (p.isKey("password")) p.remove("password");
+  const char *slot = trialConfig["slot"] | "primary";
+  bool secondary = !strcmp(slot, "secondary");
   {
     Guard g;
+    WifiProfiles updated = profiles;
+    if (!updated.assign(candidate, secondary) || !persistProfiles(updated))
+      return false;
+    fallbackActive = secondary;
     ssid = candidate.name;
     password = candidate.key;
   }
@@ -1026,13 +1116,15 @@ bool storeNetwork() {
       bridgeUrl.remove(bridgeUrl.length() - 1);
     bridgeToken = trialConfig["bridge_token"] | "";
     bridgeCA = trialConfig["bridge_ca"] | "";
+    Preferences p;
+    p.begin("deskjockey-net", false);
     p.putString("mode", mode);
     p.putString("label", label);
     p.putString("url", bridgeUrl);
     p.putString("token", bridgeToken);
     p.putString("ca", bridgeCA);
+    p.end();
   }
-  p.end();
   return true;
 }
 
@@ -1062,7 +1154,7 @@ void updateTrial(uint32_t now) {
   WifiAction action = trial.tick(now, connected, connected && WiFi.SSID() == candidate.name);
   if (action == WifiAction::Disconnect) {
     WiFi.setAutoReconnect(false);
-    WiFi.disconnect();
+    if (!view.ap) WiFi.disconnect();
   } else if (action == WifiAction::Join) {
     WiFi.setAutoReconnect(true);
     connectProfile(candidate);
@@ -1077,10 +1169,13 @@ void updateTrial(uint32_t now) {
     } else {
       disconnectedSince = 0;
       WiFi.disconnect();
-      if (profiles.primary.valid())
+      if (view.ap) {
+        WiFi.setAutoReconnect(false);
+        WiFi.mode(WIFI_AP);
+        keepAP = true;
+      } else if (profiles.primary.valid()) {
         connectProfile(fallbackActive ? profiles.fallback : profiles.primary);
-      if (!view.ap) openSetup(true);
-      keepAP = true;
+      }
     }
     Guard g;
     view.wifiTesting = false;
@@ -1091,13 +1186,14 @@ void updateTrial(uint32_t now) {
 void worker(void *) {
   Preferences p;
   p.begin("deskjockey-net", true);
-  if (p.getBytesLength("networks") != sizeof(profiles) ||
+  if (!p.isKey("networks") || p.getBytesLength("networks") != sizeof(profiles) ||
       p.getBytes("networks", &profiles, sizeof(profiles)) != sizeof(profiles) ||
       !profiles.primary.valid()) {
     profiles = WifiProfiles{};
     p.getString("ssid", profiles.primary.name, sizeof(profiles.primary.name));
     p.getString("password", profiles.primary.key, sizeof(profiles.primary.key));
   }
+  if (!profiles.fallback.valid()) profiles.fallback = WifiProfile{};
   ssid = profiles.primary.name;
   password = profiles.primary.key;
   mode = p.getString("mode", "direct");
@@ -1122,6 +1218,18 @@ void worker(void *) {
       ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
   // Arduino-ESP32 2.x copies this into the station netif inside mode().
   // Setting only the cached value afterwards leaves DHCP using esp32-xxxxxx.
+  WiFi.onEvent([](WiFiEvent_t event) {
+    if (event == ARDUINO_EVENT_WIFI_AP_STACONNECTED)
+      Serial.println("DeskJockey setup client joined");
+    if (event == ARDUINO_EVENT_WIFI_AP_STAIPASSIGNED) {
+      setupClientReady = true;
+      Serial.println("DeskJockey setup client DHCP assigned");
+    }
+    if (event == ARDUINO_EVENT_WIFI_AP_STADISCONNECTED) {
+      setupClientReady = false;
+      Serial.println("DeskJockey setup client left");
+    }
+  });
   WiFi.setHostname("deskjockey");
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);
@@ -1236,13 +1344,15 @@ void worker(void *) {
     } else if (!trial.active() && profiles.primary.valid()) {
       if (!disconnectedSince)
         disconnectedSince = lastReconnect = now;
-      if (uint32_t(now - lastReconnect) >= 16000) {
-        fallbackActive = !fallbackActive && profiles.fallback.valid();
-        connectProfile(fallbackActive ? profiles.fallback : profiles.primary);
-      }
       if (!offeredAP && !view.ap && uint32_t(now - disconnectedSince) >= 32000) {
         offeredAP = true;
         openSetup(true);
+      } else if (profiles.retryDue(view.ap, now - lastReconnect)) {
+        {
+          Guard g;
+          fallbackActive = !fallbackActive && profiles.fallback.valid();
+        }
+        connectProfile(fallbackActive ? profiles.fallback : profiles.primary);
       }
     }
     if (connected && !mdns) {
@@ -1293,8 +1403,12 @@ void worker(void *) {
       }
     }
     if (closeAP) {
-      WiFi.softAPdisconnect(true);
       WiFi.mode(WIFI_STA);
+      WiFi.setAutoReconnect(true);
+      if (!connected && !trial.active() && profiles.primary.valid()) {
+        disconnectedSince = 0;
+        connectProfile(fallbackActive ? profiles.fallback : profiles.primary);
+      }
     }
     if (uint32_t(now - lastMaintenance) >= 1000) {
       lastMaintenance = now;
@@ -1359,7 +1473,7 @@ bool standaloneWifiSetup() {
   if (view.wifiTesting) return false;
   int expected = 0;
   if (!command.compare_exchange_strong(expected, 11)) return false;
-  view.wifiFailed = false;
+  view.wifiFailed = view.apFailed = false;
   return true;
 }
 void standaloneCloseSetup() {
@@ -1405,6 +1519,7 @@ SetupView standaloneView() {
     return SetupView{};
   Guard g;
   SetupView result = view;
+  result.clientReady = view.ap && setupClientReady.load();
   int queued = command.load();
   result.starting = loginState == "starting" || queued == 2 || queued == 8 || queued == 9;
   if (!result.starting && busyLogin && loginCode.length()) {

@@ -16,11 +16,18 @@ struct WifiProfile {
 struct WifiProfiles {
   WifiProfile primary, fallback;
 
-  WifiProfiles updated(const WifiProfile &candidate) const {
-    WifiProfiles result;
-    result.primary = candidate;
-    result.fallback = strcmp(candidate.name, primary.name) ? primary : fallback;
-    return result;
+  // Slot order is part of the existing NVS layout. Never rotate by recency.
+  bool assign(const WifiProfile &candidate, bool secondary) {
+    if (!candidate.valid() || (secondary && !primary.valid()))
+      return false;
+    const auto &other = secondary ? primary : fallback;
+    if (!strcmp(candidate.name, other.name))
+      return false;
+    (secondary ? fallback : primary) = candidate;
+    return true;
+  }
+  bool retryDue(bool setupOpen, uint32_t elapsed) const {
+    return primary.valid() && !setupOpen && elapsed >= 16000;
   }
 };
 

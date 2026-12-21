@@ -222,8 +222,9 @@ void draw() {
     text("WLAN scannen", 178, 40);
     text(v.ssid, 178, 69, 1);
     text("Passwort", 178, 94);
-    text(v.password, 178, 115);
-    text(v.wifiFailed ? "Erneut versuchen" : "Dann Weiter", 178, 158);
+    text(v.password, 178, 115, 1);
+    text(v.clientReady ? "Verbunden" : "Warte auf Handy", 178, 142);
+    text(v.wifiFailed ? "Erneut versuchen" : "Dann Weiter", 178, 164);
     action = "Weiter >";
   } else if (step == Step::Portal) {
     text(v.wifiFailed ? "WLAN pruefen" : "Web-Setup", 6, 3, 4);
@@ -263,7 +264,8 @@ void draw() {
   } else {
     text("DeskJockey", 8, 5, 4);
     bool login = step == Step::Login;
-    text(v.wifiTesting ? "WLAN wird geprueft" :
+    text(v.apFailed ? "Setup nicht bereit" :
+         v.wifiTesting ? "WLAN wird geprueft" :
          wifiRequested ? "Setup startet ..." :
          step == Step::Wait ? "WLAN wird verbunden ..." :
          login ? (v.starting ? "Code wird geladen ..." : "Mit ChatGPT verbinden") :
@@ -980,7 +982,7 @@ void loop() {
     if (restoring && !v.restoring && !v.authenticated)
       offered = false;
     restoring = v.restoring;
-    if (v.ap) wizard::wifiRequested = false;
+    if (v.ap || v.apFailed) wizard::wifiRequested = false;
     if (wasAP && !v.ap) {
       wizard::portal = false;
       if (overlay == 4 && (!v.connected || !v.directMode)) overlay = 0;

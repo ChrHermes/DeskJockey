@@ -16,7 +16,7 @@ const buttons = ['login', 'logout', 'refresh'].map(element);
 let active = 0, maximum = 0, timerId = 0;
 const waiting = [], timers = new Map(), requests = [];
 const state = {csrf: 'test-only', wifi: true, clock: true, mode: 'direct',
-  login: 'connected', message: 'Live-Daten aktuell', snapshot: {codex: {}}};
+  primary:'Home', secondary:'Office', login: 'connected', message: 'Live-Daten aktuell', snapshot: {codex: {}}};
 const context = vm.createContext({
   document: {getElementById: element, querySelectorAll: () => buttons,
     activeElement: {matches: () => false}},
@@ -51,6 +51,24 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
   assert.match(element('notice').textContent, /nicht automatisch wiederholt/);
   assert.equal(active, 0);
   assert([...timers.values()].some(t => t.delay === 5000));
+  assert.equal(element('homeName').textContent, 'Home');
+  assert.equal(element('workName').textContent, 'Office');
+  element('workSsid').value = 'New office';
+  element('workPassword').value = 'test-only';
+  const save = () => element('workForm').onsubmit({preventDefault() {}, submitter:element('saveWork')});
+  save(); await tick();
+  assert.equal(requests.at(-1).path, '/api/config');
+  assert.deepEqual(JSON.parse(requests.at(-1).body),
+    {slot:'secondary', wifi_only:true, save_only:true, ssid:'New office', password:'test-only'});
+  waiting.shift().ok(); await tick();
+  assert.equal(element('workName').textContent, 'Office');
+  assert.match(element('notice').textContent, /nicht bestätigt/);
+  state.saved = true;
+  element('workPassword').value = 'test-only';
+  save(); await tick(); waiting.shift().ok(); await tick();
+  assert.equal(element('workName').textContent, 'New office');
+  assert.equal(element('workPassword').value, '');
+  assert.equal(element('homeName').textContent, 'Home');
   element('ssid').value = 'Travel';
   element('password').value = 'test-only';
   element('mode').value = 'bridge';
@@ -58,7 +76,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
   await tick();
   assert.equal(requests.at(-1).path, '/api/config');
   assert.deepEqual(JSON.parse(requests.at(-1).body),
-    {ssid: 'Travel', password: 'test-only', wifi_only: true});
+    {slot:'primary', ssid: 'Travel', password: 'test-only', wifi_only: true});
   waiting.shift().ok(); await tick();
   assert.equal(element('password').value, '');
   state.ssid = 'Home';
