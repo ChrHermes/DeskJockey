@@ -175,7 +175,7 @@ String ageText() {
 #include <qrcode.h>
 namespace wizard {
 SetupView frame;
-bool portal = false;
+bool portal = false, wifiRequested = false;
 Step step = Step::Wait;
 QrMatrix matrix;
 void capture(esp_qrcode_handle_t qr) {
@@ -188,6 +188,7 @@ void prepare() {
   frame = standaloneView();
   step = setupStep(frame.ap, frame.connected, frame.directMode, frame.authenticated || frame.restoring,
                    frame.liveData && frame.hasLimits, frame.code.length(), portal);
+  if (frame.wifiTesting || (wifiRequested && !frame.ap)) step = Step::Wait;
   String payload;
   if (step == Step::Wifi)
     payload = wifiPayload(frame.ssid, frame.password);
@@ -222,10 +223,10 @@ void draw() {
     text(v.ssid, 178, 69, 1);
     text("Passwort", 178, 94);
     text(v.password, 178, 115);
-    text("Dann Weiter", 178, 158);
+    text(v.wifiFailed ? "Erneut versuchen" : "Dann Weiter", 178, 158);
     action = "Weiter >";
   } else if (step == Step::Portal) {
-    text("Web-Setup", 6, 3, 4);
+    text(v.wifiFailed ? "WLAN pruefen" : "Web-Setup", 6, 3, 4);
     if (v.seconds) {
       text(v.address, 178, 42, 1);
       text("PIN", 178, 62);
@@ -262,17 +263,23 @@ void draw() {
   } else {
     text("DeskJockey", 8, 5, 4);
     bool login = step == Step::Login;
-    text(step == Step::Wait ? "WLAN wird verbunden ..." :
+    text(v.wifiTesting ? "WLAN wird geprueft" :
+         wifiRequested ? "Setup startet ..." :
+         step == Step::Wait ? "WLAN wird verbunden ..." :
          login ? (v.starting ? "Code wird geladen ..." : "Mit ChatGPT verbinden") :
          "Limits werden geladen ...", 8, 54, 4);
-    text(v.state.substring(0, 34), 8, 100);
-    text(v.state.substring(34, 68), 8, 120);
+    if (v.wifiTesting || wifiRequested)
+      text("Konto bleibt gespeichert", 8, 100);
+    else {
+      text(v.state.substring(0, 34), 8, 100);
+      text(v.state.substring(34, 68), 8, 120);
+    }
     if (login && !v.starting && clockValid(time(nullptr))) {
       canvas.fillRoundRect(8, 148, 304, 48, 7, TFT_DARKCYAN);
       text("QR-Code anzeigen", 48, 159, 4);
     } else if (login && !v.starting)
       text("Warte auf Uhrzeit ...", 8, 160);
-    action = "Web-Setup";
+    action = v.wifiTesting || wifiRequested ? "" : "Web-Setup";
   }
   text("< Zurueck", 8, 216);
   text(action, 197, 216);
@@ -593,7 +600,9 @@ void action(Gesture g, int x, int y) {
       if (g != Gesture::Tap)
         return;
       auto v = standaloneView();
-      if (y >= 207)
+      if (overlay == 3 && y >= 207 && x >= 160)
+        standaloneRefresh();
+      else if (y >= 207)
         overlay = overlay == 5 ? 3 : 0;
       else if (overlay == 5) {
         if (y >= 122 && y < 204 && standaloneAccountAction(y < 163)) {
@@ -620,9 +629,13 @@ void action(Gesture g, int x, int y) {
           saveSoon();
         }
       } else if (y >= 165 && y < 204) {
-        if (x < 160)
-          standaloneRefresh();
-        else {
+        if (x < 160) {
+          if (standaloneWifiSetup()) {
+            wizard::portal = false;
+            wizard::wifiRequested = true;
+            overlay = 4;
+          }
+        } else {
           wizard::portal = v.connected;
           if (!v.ap) standaloneOpenSetup();
           overlay = 4;
@@ -636,7 +649,11 @@ void action(Gesture g, int x, int y) {
         return;
       auto v = standaloneView();
       if (y >= 205 && x < 160) {
+        if (v.ap || wizard::wifiRequested) standaloneCloseSetup();
+        wizard::wifiRequested = false;
         overlay = 0;
+      } else if (v.wifiTesting || wizard::wifiRequested) {
+        return;
       } else if (y >= 205 && wizard::step == Step::Pending) {
         standaloneRenewCode();
       } else if (y >= 205) {
@@ -963,8 +980,12 @@ void loop() {
     if (restoring && !v.restoring && !v.authenticated)
       offered = false;
     restoring = v.restoring;
-    if (wasAP && v.connected && v.directMode)
+    if (v.ap) wizard::wifiRequested = false;
+    if (wasAP && !v.ap) {
       wizard::portal = false;
+      if (overlay == 4 && (!v.connected || !v.directMode)) overlay = 0;
+      dirty = true;
+    }
     wasAP = v.ap;
     if (!offered && !overlay && (v.ap || v.connected)) {
       offered = true;
@@ -974,7 +995,7 @@ void loop() {
         dirty = true;
       }
     }
-    if (overlay == 4 && !wizard::portal && !v.starting && v.authenticated && v.liveData && v.hasLimits) {
+    if (overlay == 4 && v.connected && !v.ap && !v.wifiTesting && !wizard::wifiRequested && !wizard::portal && !v.starting && v.authenticated && v.liveData && v.hasLimits) {
       overlay = 0;
       page = Limits;
       theme = themes[page];

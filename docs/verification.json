@@ -1,22 +1,22 @@
 {
-  "checked_at_utc": "2026-12-21T06:08:20.094731+00:00",
+  "checked_at_utc": "2026-12-21T06:21:35.556281+00:00",
   "python_tests_passed": 63,
   "cpp_suite": "passed",
   "platformio": {
     "dj28-ili9341": {
       "ram_bytes": 51088,
       "flash_bytes": 1053453,
-      "firmware_sha256": "23aab8148649dddca79d63f0a0ae4e34eadc181840a910ea7e8995bc05de4818"
+      "firmware_sha256": "8b21cdf2978bc9d00c234b5a83e959dde533ec224a40828345e4d76f4b7010df"
     },
     "dj28-st7789": {
       "ram_bytes": 51088,
       "flash_bytes": 1053385,
-      "firmware_sha256": "0bb7e989405fac5a73294275c3bed7621a96757d1eb4fd5203fed84da5fd933c"
+      "firmware_sha256": "2227e8673811cf811ea310895b9e91a63f6f1d99ecfac3795dd7e289ddf6a447"
     },
     "dj28-ili9341-standalone": {
-      "ram_bytes": 52104,
-      "flash_bytes": 1248337,
-      "firmware_sha256": "ef9c6b5324c1e68906e206d0424b996326d28f2e51ecb8156804193e3beda588"
+      "ram_bytes": 52472,
+      "flash_bytes": 1251781,
+      "firmware_sha256": "f5a92d86f7d7fb7f5a074cbcc0bffd5ff3b2c2bb6606cee4c976238c0d3102c1"
     }
   },
   "docker": {
@@ -34,7 +34,7 @@
   },
   "live_account_test": "5 verified numeric snapshots before upgrade (docs/qr-renew-device-test.json); updated firmware 1 verified read before reboot (docs/account-device-test.json); after reboot: 2 verified direct snapshots with numeric limit data during test",
   "source_sha256": {
-    "firmware/src/main.cpp": "a2c1e5ef11416d9b6bcb04facf3e5bf88fb018e3e31a64e122e331b7933b0ae9",
+    "firmware/src/main.cpp": "39381de5dc66c22aecc17b4a178936dfdac5adabaf85301074eaeb330384b6dd",
     "firmware/include/logic.h": "b0426d29c4392331679cfaed127b6703985554ab63330fcc8d3f022be13767cf",
     "firmware/include/snapshot.h": "40d4abe23350b7e63a75e2c84f187e6b2edd235f1a067f1379d9307d164b9dcd",
     "bridge/app/main.py": "29c85bc937f06ad5842e560e3d1f89e2a6063d74d2bc8629b6392ba0d6d4483c",
@@ -44,30 +44,31 @@
     "firmware/platformio.ini": "8866381e18e4ff06a583cddd909afbc0e93c6b331a18816bfa9ccd80e8a11832",
     "firmware/include/render_clock.h": "637dda7a0b9294b7da6bd2ac6744a7f32dd600fe7435fff25da413f15cafdba3",
     "scripts/export_arduino.py": "d97295aa6ef27a9bd461db4228a948be54a84ae360a3b714b953aa12a6f7b532",
-    "firmware/src/net/standalone.cpp": "0756773ba39cdf2d5d355517ec58716e546602cc32765a290f2c280163ffaddb",
+    "firmware/src/net/standalone.cpp": "e677844f66d1cbae64f58c7a45ce11606d6970767ab6e9dae4e99c669acb5d17",
     "firmware/include/net/direct_mapping.h": "a9b925efcc6750b66b8698015aa79a4019a197f242a6f081d9bee85ee17c2200",
-    "firmware/include/net/standalone.h": "b3c7d305f29d5ea2a1af7431b06f5c0e152b3d9bdff9fdf493fb86c69be5ae7f",
-    "firmware/include/net/web_page.h": "cbd0f253debe7a932d8d367a9f14bcc8a615d5b3be3a90eb12c0ab105ee09802",
-    "firmware/test/test_web_transport.cjs": "f590da5fe86ceba7ac076346fe3ec38a40ecd9c878cc3da900c4ff51d66e68d2",
+    "firmware/include/net/standalone.h": "557c36f308d3adbb7ca8e8b04b7e93880f489d4a9032817eb8fb412f0777b01e",
+    "firmware/include/net/web_page.h": "aee735a170fca68d4b96e5d90113688a47baf3152f742ef86a3f224fb2ad7d44",
+    "firmware/test/test_web_transport.cjs": "8ef75f37632ca0e7f571a261267c16e280b0b99bedac3b4d11bd628ecca418f7",
     "scripts/watch_device.py": "c11b8493c7411f64943304852ea5482a3fc58ac406d10003d2d78b82d89b5245",
     "scripts/test.sh": "824595c2eee458740aefec40b09b9be1f29cb006878974c6939785238a9935ac",
     "firmware/include/net/auth_poll.h": "939c0d715ce1f041648ee08b6a816a5a2d0cde530950623be2bf0c63f7a7353e",
-    "firmware/test/test_direct.cpp": "fd27176916c9eca165fbae36aa7224c63d7f5cf9f783e3d8c8bdb5adaed75850",
+    "firmware/test/test_direct.cpp": "73985c9001a263084a91acb116466d6efcb89877a4b1e8f6753d2dee1034636d",
     "bridge/app/setup_helper.py": "c703cef5048634747e523436d9c43ee29219904f98b958c9fc2a8fef75d80b2a",
     "bridge/tests/test_setup_helper.py": "2c2f358abbde1e328497c20ef461fe2a111efe7b06cb2f002fe0314661d0a517",
     "scripts/DeskJockey-einrichten.command": "4c850eb14d3cc8ae47f9b0c385cf1dde336d1d0e49abd265e0087389aa671987",
     "firmware/include/net/provider_roots.h": "ed63188f33c9308e62bc921a3b57c188cd490ff353228339c2e8940480c046cf",
     "scripts/prepare_device_tls.py": "483f8925dec684a118c3acbceb5c524ae2c720713da1f4a46a437dd633c92793",
     "firmware/include/net/qr_matrix.h": "55322989157fd178d8e82555200d69949d3e640d12bb89dce8c7952a573f00c9",
-    "firmware/include/net/setup_flow.h": "9bca704752bc88df56cbeea687ac353547b2cfd781dd2a8e8e550f3ad089cc86",
+    "firmware/include/net/setup_flow.h": "b392ec48e103e8d834fdb48ee8ede1287db0c186eef3e4f168a783c3760f86a3",
     "firmware/test/test_qr.py": "6feeeeb7d3f695a522e9e89a50e339cd20c88c242da21b89bd979599e4be7360",
     "firmware/include/net/session_store.h": "5b1df2e7d996e0c953b243c09474d61d96432e891a0a34520bc0ac27897b656e",
     "firmware/include/net/clip.h": "2b50e723779cbbde5a97bbf094efac7a125e5648f8c8a78a5693fa60a70003b0",
     "firmware/test/test_logic.cpp": "6e4a548960966a5ae7cc5680b13197c17a879a91676755e88fffa3d11c29a941",
-    "firmware/include/panel.h": "75d104885771c4c30a074c32f84b8476b2440940024a0b39d75b3807457340c2",
+    "firmware/include/panel.h": "7bb8ac0cab742c675d638db6cee3e9cf758f76eca53eceeb7de72a5e09a8d791",
     "firmware/test/test_panel.cpp": "3b6570514eb38194cfd65d74a49e013558712a70d33d53d9295f1b8ccdc98496",
     "firmware/include/net/usage_poll.h": "3a861b320627602fe0b29cf03444c9ffe556b77c87e736e809e82c83156a328e",
-    "firmware/include/time_logic.h": "4f7e24523756ea700e7dd662c3b885a0c5d2ffc7a2e852c7495177d0bd8ffacd"
+    "firmware/include/time_logic.h": "4f7e24523756ea700e7dd662c3b885a0c5d2ffc7a2e852c7495177d0bd8ffacd",
+    "firmware/include/net/wifi_profiles.h": "414b3ba12f088a6aa6afcabca2002962ad11b91e39ba54bf3b244c4aac682b89"
   },
   "arduino_cli": {
     "dj28-ili9341": {
@@ -87,9 +88,9 @@
     "dj28-ili9341-standalone": {
       "cli_version": "1.2.2",
       "core_version": "2.0.17",
-      "result": "passed with limit reset times",
-      "flash_bytes": 1223017,
-      "ram_bytes": 51992
+      "result": "passed with Wi-Fi profile switching",
+      "flash_bytes": 1226145,
+      "ram_bytes": 52360
     }
   },
   "device_bringup": {
@@ -142,7 +143,7 @@
     "web_security_tests": "6 on-device HTTPS tests passed; pairing/Origin/Host guards enforced",
     "web_test_evidence": "docs/standalone-web-tests.json",
     "network_evidence": "docs/banded-tls-device-test.json",
-    "uploaded_firmware_sha256": "ef9c6b5324c1e68906e206d0424b996326d28f2e51ecb8156804193e3beda588",
+    "uploaded_firmware_sha256": "f5a92d86f7d7fb7f5a074cbcc0bffd5ff3b2c2bb6606cee4c976238c0d3102c1",
     "short_soak": "30 min technical observation; WLAN and NTP ready in final sample; heap 109512 B, min 42756 B; max render 74893 us; not a two-hour or live-login acceptance",
     "browser_acceptance": "verified HTTPS transport tests passed; personal browser pairing/login after update pending",
     "live_check_evidence": "docs/restored-device-test.json",
@@ -233,13 +234,13 @@
       "target_ms": 30000,
       "verified_numeric_reads": 3,
       "start_times_ms": [
-        18383,
-        48387,
-        78427
+        31915,
+        61922,
+        91954
       ],
       "start_intervals_ms": [
-        30004,
-        30040
+        30007,
+        30032
       ],
       "service_status": 200,
       "automatic_session_restore": true
@@ -252,6 +253,16 @@
       "five_hour_ready": true,
       "weekly_ready": true,
       "physical_visual_review": false
+    },
+    "wifi_switch": {
+      "probe": "Temporary firmware with unreachable SSID in RAM and isolated NVS test record",
+      "offline_setup_ap": true,
+      "failed_trial_preserved_session": true,
+      "isolated_profile_write_readback": true,
+      "restored_known_wifi_and_live_limits": true,
+      "production_boot_with_legacy_credentials": true,
+      "two_distinct_real_networks_tested": false,
+      "phone_flow_tested": false
     }
   }
 }

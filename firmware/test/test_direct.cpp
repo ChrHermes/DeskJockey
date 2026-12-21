@@ -1,3 +1,4 @@
+#include "net/wifi_profiles.h"
 #include "net/usage_poll.h"
 #include "net/setup_flow.h"
 #include "net/direct_mapping.h"
@@ -6,7 +7,45 @@
 #include <cassert>
 #include <iostream>
 using namespace deskjockey;
+void testWifiChange() {
+  WifiProfiles profiles;
+  WifiProfile home, work;
+  strcpy(home.name, "home");
+  strcpy(home.key, "test-only");
+  strcpy(work.name, "work");
+  strcpy(work.key, "test-only");
+  assert(home.valid() && !profiles.primary.valid());
+  profiles = profiles.updated(home).updated(work);
+  assert(!strcmp(profiles.primary.name, "work"));
+  assert(!strcmp(profiles.fallback.name, "home"));
+  strcpy(work.key, "new-test-key");
+  profiles = profiles.updated(work);
+  assert(!strcmp(profiles.primary.key, "new-test-key"));
+  assert(!strcmp(profiles.fallback.name, "home"));
+  profiles = profiles.updated(home);
+  assert(!strcmp(profiles.fallback.name, "work"));
+
+  WifiTrial trial;
+  trial.start(UINT32_MAX - 500);
+  assert(trial.tick(100, true, true) == WifiAction::Wait);
+  assert(trial.tick(400, true, true) == WifiAction::Disconnect);
+  assert(trial.tick(500, true, true) == WifiAction::Wait);
+  assert(trial.tick(600, false, false) == WifiAction::Join);
+  assert(trial.tick(700, true, false) == WifiAction::Wait);
+  assert(trial.tick(30600, false, false) == WifiAction::Rollback);
+  assert(!trial.active());
+  trial.start(0);
+  assert(trial.tick(800, false, false) == WifiAction::Disconnect);
+  assert(trial.tick(900, false, false) == WifiAction::Join);
+  assert(trial.tick(2000, true, true) == WifiAction::Save);
+  assert(!trial.active());
+  // A connected station and cached live values must not hide a manual AP.
+  assert(setupStep(true,true,true,true,true,false,false) == Step::Wifi);
+  assert(setupStep(true,true,true,true,true,false,true) == Step::Portal);
+}
+
 int main() {
+  testWifiChange();
   assert(usageWait(0, 0) == 30000);
   assert(usageWait(1234, 8234) == 23000);
   assert(usageWait(UINT32_MAX - 999, 6000) == 23000);

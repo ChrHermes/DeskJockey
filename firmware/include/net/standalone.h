@@ -7,6 +7,7 @@ struct SetupView {
   uint32_t seconds = 0;
   int wifiStatus = 0, reason = 0, ssidLength = 0, passwordLength = 0;
   bool ap = false, connected = false;
+  bool wifiTesting = false, wifiFailed = false;
   bool authenticated = false, directMode = true, liveData = false;
   String code;
   bool starting = false, hasLimits = false;
@@ -19,6 +20,8 @@ struct SetupView {
 using PublishSnapshot = void (*)(const String &, bool);
 void standaloneStart(PublishSnapshot publish);
 void standaloneOpenSetup();
+bool standaloneWifiSetup();
+void standaloneCloseSetup();
 void standaloneRefresh();
 void standaloneRenewCode();
 bool standaloneAccountAction(bool replace);

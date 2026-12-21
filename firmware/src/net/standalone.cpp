@@ -2,6 +2,7 @@
 #include "net/standalone.h"
 #include "device_secrets.local.h"
 #include "net/auth_poll.h"
+#include "net/wifi_profiles.h"
 #include "net/usage_poll.h"
 #include "net/direct_mapping.h"
 #include "net/trusted_roots.h"
@@ -40,8 +41,7 @@ uint32_t pairedUntil = 0, setupUntil = 0;
 uint32_t pairWindow = 0;
 int pairAttempts = 0;
 std::atomic<int> command{0};
-std::atomic<bool> loggedOut{
-    false}; // 1 configure, 2 login, 3 logout, 4 refresh, 5 open setup
+std::atomic<bool> loggedOut{false};
 String pendingConfig, cacheJson, loginCode, loginId, accessToken, refreshToken,
     accountId;
 String pendingCredentials, acceptedTransfer;
@@ -760,6 +760,8 @@ esp_err_t stateHandler(httpd_req_t *r) {
     Guard g;
     d["csrf"] = csrf;
     d["wifi"] = view.connected;
+    d["testing"] = view.wifiTesting;
+    d["wifi_failed"] = view.wifiFailed;
     d["address"] = view.address;
     d["ssid"] = ssid;
     d["mode"] = mode;
@@ -805,15 +807,21 @@ esp_err_t configHandler(httpd_req_t *r) {
        url.indexOf('?') >= 0 || String(d["bridge_token"] | "").length() < 32))
     return error(r, "Bridge benoetigt HTTPS und ein individuelles Secret",
                  "400 Bad Request");
+  if (!d["mode"].is<const char *>())
+    d["wifi_only"] = true;
   String cfg;
   serializeJson(d, cfg);
   bool queued = false;
   {
     Guard g;
     int expected = 0;
-    queued = command.compare_exchange_strong(expected, 1);
-    if (queued)
+    queued = !view.wifiTesting && (!busyLogin || (d["wifi_only"] | false)) &&
+             command.compare_exchange_strong(expected, 1);
+    if (queued) {
       pendingConfig = cfg;
+      view.wifiTesting = true;
+      view.wifiFailed = false;
+    }
   }
   if (!queued)
     return error(r, "Geraet arbeitet; bitte erneut versuchen", "409 Conflict");
@@ -844,7 +852,7 @@ esp_err_t helperLoginHandler(httpd_req_t *r) {
   {
     Guard g;
     int expected = 0;
-    queued = command.compare_exchange_strong(expected, 6);
+    queued = !view.wifiTesting && command.compare_exchange_strong(expected, 6);
     if (queued) {
       pendingCredentials = body;
       loggedOut = false;
@@ -863,15 +871,21 @@ esp_err_t actionHandler(httpd_req_t *r) {
     bool starting;
     {
       Guard g;
-      starting = loginState == "starting";
+      starting = view.wifiTesting || loginState == "starting";
     }
     int expected = 0;
     if (busyLogin || starting || !command.compare_exchange_strong(expected, 2))
       return error(r, "Anmeldung oder andere Aktion laeuft bereits",
                    "409 Conflict");
   } else if (path == "/api/logout") {
-    loggedOut = true;
-    command.store(3);
+    {
+      Guard g;
+      loggedOut = true;
+      if (command.exchange(3) == 1) {
+        wipe(pendingConfig);
+        view.wifiTesting = false;
+      }
+    }
     empty("auth_required");
   } else if (path == "/api/refresh") {
     if (lastManual && millis() - lastManual < 10000)
@@ -968,56 +982,124 @@ void openSetup(bool startAP) {
     view.address = startAP ? "https://192.168.4.1" : "https://deskjockey.local";
   }
 }
-void saveConfig() {
+WifiProfiles profiles;
+WifiTrial trial;
+WifiProfile candidate;
+JsonDocument trialConfig;
+bool fallbackActive = false, keepAP = false, offeredAP = false;
+
+void connectProfile(const WifiProfile &profile) {
+  lastReconnect = millis();
+  WiFi.begin(profile.name, profile.key);
+}
+
+bool storeNetwork() {
+  WifiProfiles updated = profiles.updated(candidate);
+  Preferences p;
+  if (!p.begin("deskjockey-net", false))
+    return false;
+  if (p.putBytes("networks", &updated, sizeof(updated)) != sizeof(updated)) {
+    p.end();
+    return false;
+  }
+  profiles = updated;
+  fallbackActive = false;
+  if (p.isKey("ssid")) p.remove("ssid");
+  if (p.isKey("password")) p.remove("password");
+  {
+    Guard g;
+    ssid = candidate.name;
+    password = candidate.key;
+  }
+  // An ordinary network change must never touch account or provider settings.
+  if (!(trialConfig["wifi_only"] | false)) {
+    String target = trialConfig["mode"] | "direct";
+    if (target != mode) {
+      clearAuth();
+      loggedOut = false;
+    }
+    Guard g;
+    mode = target;
+    label = trialConfig["label"] | "Arbeit";
+    bridgeUrl = trialConfig["bridge_url"] | "";
+    while (bridgeUrl.endsWith("/"))
+      bridgeUrl.remove(bridgeUrl.length() - 1);
+    bridgeToken = trialConfig["bridge_token"] | "";
+    bridgeCA = trialConfig["bridge_ca"] | "";
+    p.putString("mode", mode);
+    p.putString("label", label);
+    p.putString("url", bridgeUrl);
+    p.putString("token", bridgeToken);
+    p.putString("ca", bridgeCA);
+  }
+  p.end();
+  return true;
+}
+
+void startTrial(uint32_t now) {
   String config;
   {
     Guard g;
-    config = pendingConfig;
-    wipe(pendingConfig);
+    config = std::move(pendingConfig);
   }
-  JsonDocument d;
-  if (deserializeJson(d, config))
-    return;
-  clearAuth();
-  loggedOut = false;
-  {
-    Guard g;
-    ssid = d["ssid"].as<String>();
-    password = d["password"].as<String>();
-    mode = d["mode"] | "direct";
-    label = d["label"] | "Arbeit";
-    bridgeUrl = d["bridge_url"] | "";
-    while (bridgeUrl.endsWith("/"))
-      bridgeUrl.remove(bridgeUrl.length() - 1);
-    bridgeToken = d["bridge_token"] | "";
-    bridgeCA = d["bridge_ca"] | "";
-  }
-  Preferences p;
-  p.begin("deskjockey-net", false);
-  p.putString("ssid", ssid);
-  p.putString("password", password);
-  bool stored = p.getString("ssid", "") == ssid &&
-                p.getString("password", "") == password;
-  p.putString("mode", mode);
-  p.putString("label", label);
-  p.putString("url", bridgeUrl);
-  p.putString("token", bridgeToken);
-  p.putString("ca", bridgeCA);
-  p.end();
+  bool parsed = !deserializeJson(trialConfig, config);
   wipe(config);
-  if (!stored) {
-    uiMessage("error", "WLAN-Konfiguration konnte nicht gespeichert werden");
+  if (!parsed) {
+    trialConfig.clear();
+    Guard g;
+    view.wifiTesting = false;
+    view.wifiFailed = true;
     return;
   }
-  WiFi.begin(ssid.c_str(), password.c_str());
-  uiMessage("waiting", "WLAN-Verbindung wird aufgebaut");
-  nextPoll = 0;
+  strlcpy(candidate.name, trialConfig["ssid"] | "", sizeof(candidate.name));
+  strlcpy(candidate.key, trialConfig["password"] | "", sizeof(candidate.key));
+  trial.start(now);
+}
+
+void updateTrial(uint32_t now) {
+  if (!trial.active()) return;
+  bool connected = WiFi.status() == WL_CONNECTED;
+  WifiAction action = trial.tick(now, connected, connected && WiFi.SSID() == candidate.name);
+  if (action == WifiAction::Disconnect) {
+    WiFi.setAutoReconnect(false);
+    WiFi.disconnect();
+  } else if (action == WifiAction::Join) {
+    WiFi.setAutoReconnect(true);
+    connectProfile(candidate);
+  } else if (action == WifiAction::Save || action == WifiAction::Rollback) {
+    bool success = action == WifiAction::Save && storeNetwork();
+    trialConfig.clear();
+    candidate = WifiProfile{};
+    WiFi.setAutoReconnect(true);
+    if (success) {
+      keepAP = false;
+      nextPoll = 0;
+    } else {
+      disconnectedSince = 0;
+      WiFi.disconnect();
+      if (profiles.primary.valid())
+        connectProfile(fallbackActive ? profiles.fallback : profiles.primary);
+      if (!view.ap) openSetup(true);
+      keepAP = true;
+    }
+    Guard g;
+    view.wifiTesting = false;
+    view.wifiFailed = !success;
+    message = view.state = success ? "WLAN verbunden" : "WLAN nicht gespeichert. Bitte erneut versuchen.";
+  }
 }
 void worker(void *) {
   Preferences p;
   p.begin("deskjockey-net", true);
-  ssid = p.getString("ssid", "");
-  password = p.getString("password", "");
+  if (p.getBytesLength("networks") != sizeof(profiles) ||
+      p.getBytes("networks", &profiles, sizeof(profiles)) != sizeof(profiles) ||
+      !profiles.primary.valid()) {
+    profiles = WifiProfiles{};
+    p.getString("ssid", profiles.primary.name, sizeof(profiles.primary.name));
+    p.getString("password", profiles.primary.key, sizeof(profiles.primary.key));
+  }
+  ssid = profiles.primary.name;
+  password = profiles.primary.key;
   mode = p.getString("mode", "direct");
   label = p.getString("label", "Arbeit");
   bridgeUrl = p.getString("url", "");
@@ -1047,15 +1129,15 @@ void worker(void *) {
   if (!ssid.length())
     openSetup(true);
   else {
-    auto initial = WiFi.begin(ssid.c_str(), password.c_str());
-    Serial.printf("DeskJockey WiFi begin status=%d\n", int(initial));
+    connectProfile(profiles.primary);
     openSetup(false);
   }
   configTzTime("CET-1CEST,M3.5.0,M10.5.0/3", "0.pool.ntp.org",
                "1.pool.ntp.org", "2.pool.ntp.org");
   startServer();
   empty("auth_required");
-  bool hadClock = false;
+  offeredAP = view.ap;
+  bool hadClock = false, wasConnected = false;
   for (;;) {
     uint32_t now = millis();
     int cmd = command.exchange(0);
@@ -1070,7 +1152,20 @@ void worker(void *) {
       cmd = cmd == 9 ? 2 : 3;
     }
     if (cmd == 1)
-      saveConfig();
+      startTrial(now);
+    if (cmd == 11) {
+      keepAP = offeredAP = true;
+      openSetup(true);
+    }
+    if (cmd == 12) {
+      keepAP = false;
+      offeredAP = true;
+      Guard g;
+      setupUntil = pairedUntil = 0;
+      wipe(adminSession);
+      wipe(csrf);
+    }
+    updateTrial(now);
     // A poll may have succeeded since the tap. Never replace a completed login.
     if (cmd == 2 || (cmd == 8 && busyLogin && !loggedOut && !accessToken.length()))
       beginLogin();
@@ -1121,27 +1216,33 @@ void worker(void *) {
       wipe(response);
       Serial.printf("DeskJockey transport probe http_status=%d\n", status);
     }
-    bool connected = WiFi.status() == WL_CONNECTED;
+    bool connected = !trial.active() && WiFi.status() == WL_CONNECTED;
+    if (connected != wasConnected) {
+      wasConnected = connected;
+      if (connected) {
+        nextPoll = 0;
+        Guard g;
+        ssid = WiFi.SSID();
+        password = fallbackActive ? profiles.fallback.key : profiles.primary.key;
+      } else if (mdns) {
+        MDNS.end();
+        mdns = false;
+      }
+    }
     if (connected) {
+      offeredAP = false;
       disconnectedSince = 0;
       disconnectReason = 0;
-    } else if (ssid.length()) {
+    } else if (!trial.active() && profiles.primary.valid()) {
       if (!disconnectedSince)
-        disconnectedSince = now;
-      if (uint32_t(now - lastReconnect) > 15000) {
-        lastReconnect = now;
-        WiFi.reconnect();
+        disconnectedSince = lastReconnect = now;
+      if (uint32_t(now - lastReconnect) >= 16000) {
+        fallbackActive = !fallbackActive && profiles.fallback.valid();
+        connectProfile(fallbackActive ? profiles.fallback : profiles.primary);
       }
-      if (uint32_t(now - disconnectedSince) > 30000) {
-        bool ap;
-        {
-          Guard g;
-          ap = view.ap;
-        }
-        if (!ap) {
-          openSetup(true);
-          uiMessage("waiting", "WLAN nicht verbunden; Einstellungen pruefen");
-        }
+      if (!offeredAP && !view.ap && uint32_t(now - disconnectedSince) >= 32000) {
+        offeredAP = true;
+        openSetup(true);
       }
     }
     if (connected && !mdns) {
@@ -1150,7 +1251,9 @@ void worker(void *) {
       Serial.printf("DeskJockey mDNS ready=%d\n", int(mdns));
       if (mdns)
         MDNS.addService("https", "tcp", 443);
-      if (refreshToken.length())
+      if (accessToken.length())
+        uiMessage("connected", "WLAN verbunden");
+      else if (refreshToken.length())
         uiMessage("waiting", "Gespeichertes Konto verbinden");
       else
         uiMessage("signed_out", mode == "direct"
@@ -1176,7 +1279,12 @@ void worker(void *) {
       view.seconds = active(setupUntil) ? uint32_t(setupUntil - now) / 1000 : 0;
       if (connected && !view.ap)
         view.address = "https://deskjockey.local";
-      if (view.ap && (connected || !active(setupUntil))) {
+      if (view.ap && ((connected && !keepAP) || !active(setupUntil))) {
+        keepAP = false;
+        offeredAP = true;
+        pairedUntil = setupUntil = 0;
+        wipe(adminSession);
+        wipe(csrf);
         view.ap = false;
         view.password = "";
         view.ssid = "";
@@ -1217,9 +1325,9 @@ void worker(void *) {
     hadClock = synced;
     if (busyLogin && loggedOut)
       clearAuth();
-    if (busyLogin && command.load() == 0 && int32_t(now - nextAuth) >= 0)
+    if (connected && busyLogin && command.load() == 0 && int32_t(now - nextAuth) >= 0)
       pollLogin();
-    if (!busyLogin && !active(blockedUntil) && !active(nextPoll)) {
+    if (!trial.active() && !busyLogin && !active(blockedUntil) && !active(nextPoll)) {
       uint32_t started = millis();
       pollSnapshot(started);
       const uint32_t finished = millis();
@@ -1246,13 +1354,26 @@ void standaloneOpenSetup() {
   int expected = 0;
   command.compare_exchange_strong(expected, 5);
 }
+bool standaloneWifiSetup() {
+  Guard g;
+  if (view.wifiTesting) return false;
+  int expected = 0;
+  if (!command.compare_exchange_strong(expected, 11)) return false;
+  view.wifiFailed = false;
+  return true;
+}
+void standaloneCloseSetup() {
+  int expected = 0;
+  if (!command.compare_exchange_strong(expected, 12) && expected == 11)
+    command.compare_exchange_strong(expected, 12);
+}
 void standaloneRefresh() {
   int expected = 0;
   command.compare_exchange_strong(expected, 4);
 }
 bool standaloneAccountAction(bool replace) {
   Guard g;
-  if (!view.directMode || (replace && (!view.connected || time(nullptr) < 1700000000)))
+  if (view.wifiTesting || !view.directMode || (replace && (!view.connected || time(nullptr) < 1700000000)))
     return false;
   int expected = 0;
   return command.compare_exchange_strong(expected, replace ? 9 : 10);

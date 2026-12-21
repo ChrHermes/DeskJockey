@@ -4,8 +4,10 @@ constexpr const char *DEVICE_URL = "https://auth.openai.com/codex/device";
 enum class Step { Wifi, Portal, Wait, Login, Pending, Fetch, Ready };
 inline Step setupStep(bool ap, bool connected, bool direct, bool authenticated,
                       bool limits, bool pending, bool portal) {
+  if (ap)
+    return portal ? Step::Portal : Step::Wifi;
   if (!connected)
-    return ap ? (portal ? Step::Portal : Step::Wifi) : Step::Wait;
+    return Step::Wait;
   if (!direct || portal)
     return Step::Portal;
   if (authenticated)

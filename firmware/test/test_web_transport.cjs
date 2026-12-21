@@ -24,7 +24,7 @@ const context = vm.createContext({
   setTimeout: (fn, delay) => {const id = ++timerId; timers.set(id, {fn, delay}); return id;},
   clearTimeout: id => timers.delete(id),
   fetch: (path, options) => {
-    requests.push({path, method: options.method}); maximum = Math.max(maximum, ++active);
+    requests.push({path, method: options.method, body: options.body}); maximum = Math.max(maximum, ++active);
     return new Promise((resolve, reject) => waiting.push({
       ok: () => {active--; resolve({ok: true, json: async () => state});},
       fail: () => {active--; reject(new TypeError('Failed to fetch'));}
@@ -51,5 +51,21 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
   assert.match(element('notice').textContent, /nicht automatisch wiederholt/);
   assert.equal(active, 0);
   assert([...timers.values()].some(t => t.delay === 5000));
+  element('ssid').value = 'Travel';
+  element('password').value = 'test-only';
+  element('mode').value = 'bridge';
+  element('wifiForm').onsubmit({preventDefault() {}});
+  await tick();
+  assert.equal(requests.at(-1).path, '/api/config');
+  assert.deepEqual(JSON.parse(requests.at(-1).body),
+    {ssid: 'Travel', password: 'test-only', wifi_only: true});
+  waiting.shift().ok(); await tick();
+  assert.equal(element('password').value, '');
+  state.ssid = 'Home';
+  state.wifi_failed = true;
+  const check = vm.runInContext('state()', context);
+  await tick(); waiting.shift().ok(); await check;
+  assert.equal(element('ssid').value, 'Travel');
+  assert.match(element('notice').textContent, /fehlgeschlagen/);
   console.log('DeskJockey web transport: serialized fetch, completion-based poll, no mutation replay OK');
 })().catch(error => {console.error(error); process.exitCode = 1;});

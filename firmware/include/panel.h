@@ -467,11 +467,12 @@ void settings(bool confirm) {
     button(10, 122, 146, 37,
            "Helligkeit " + String(brightness * 100 / 255) + "%");
     button(164, 122, 146, 37, "Kalibrieren");
-    button(10, 165, 146, 37, "Aktualisieren");
+    button(10, 165, 146, 37, "WLAN wechseln", true);
     button(164, 165, 146, 37, "Web-Setup");
   }
   canvas.setTextColor(colors.accent, colors.bg);
   text("< Zurueck", 12, 214);
+  if (!confirm) text("Aktualisieren", 184, 214);
 }
 #endif
 } // namespace panel

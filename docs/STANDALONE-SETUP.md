@@ -10,7 +10,17 @@ Für das DJ-28 mit ILI9341 das Profil `dj28-ili9341-standalone` verwenden. Die E
 
 1. Den WLAN-QR-Code auf dem Display mit dem Handy scannen. Dem temporären DeskJockey-WLAN auch ohne Internetzugang beitreten. Alternativ WLAN-Name und Passwort vom Display übernehmen.
 2. Am Display **Weiter** antippen und den zweiten QR-Code scannen oder **https://192.168.4.1** öffnen. Den angezeigten Anfang des SHA‑256-Fingerabdrucks mit dem lokalen Gerätezertifikat vergleichen. Bei Abweichung abbrechen.
-3. Die Display-PIN im Browser eingeben, den Namen und das Passwort des heimischen 2,4-GHz-WLANs eintragen und **Direkt** speichern. Nach erfolgreicher Verbindung schließt das Setup-WLAN. Das Handy wieder mit dem Internet verbinden.
+3. Die Display-PIN im Browser eingeben, den Namen und das Passwort des heimischen 2,4-GHz-WLANs eintragen und **WLAN verbinden** antippen. Der Direktmodus ist voreingestellt. Nach erfolgreicher Verbindung schließt das Setup-WLAN. Das Handy wieder mit dem Internet verbinden.
+
+### WLAN wechseln, auch unterwegs
+
+1. Tippe auf die Titelleiste und dann auf **WLAN wechseln**. Ist beim Einschalten kein gespeichertes WLAN erreichbar, erscheint der WLAN-QR-Code nach rund 32 Sekunden automatisch.
+2. Scanne den Code mit dem Handy und bleibe trotz fehlender Internetverbindung im temporären DeskJockey-WLAN. Tippe am Display auf **Weiter** und scanne den zweiten QR-Code für die lokale HTTPS-Seite. Prüfe den Zertifikatsfingerabdruck wie bei der Ersteinrichtung und gib die Display-PIN ein.
+3. Trage Name und Passwort des neuen 2,4-GHz-Netzes ein und tippe auf **WLAN verbinden**. Die Anmeldung und die Datenquelle bleiben erhalten. Nach erfolgreicher Verbindung schließt der DJ-28 das Setup-WLAN. Das Handy kann dabei die Verbindung zur Seite verlieren.
+
+Der DJ-28 speichert die beiden zuletzt eingerichteten Netze. Beim Start versucht er zuerst das zuletzt eingerichtete Netz, nach etwa 16 Sekunden das andere. Bei einem falschen Passwort bleibt die bisherige Konfiguration bestehen. Prüfe nach rund 30 Sekunden die Eingabe und versuche es erneut. Das Setup-WLAN schließt nach zehn Minuten oder über **Zurueck**. Du kannst es jederzeit über die Einstellungen erneut öffnen.
+
+Die Prüfung bestätigt die WLAN-Verbindung mit IP-Adresse. Für aktuelle Limits braucht das Netz zusätzlich Internetzugang. WLANs mit vorgeschalteter Browser-Anmeldung unterstützt der Assistent nicht. **Erweitert** ist nur für Änderungen an Kontobezeichnung und Datenquelle nötig. Ein Wechsel zwischen Direkt und Bridge entfernt die lokale Anmeldung.
 
 ### Konto im Browser bestätigen
 
@@ -24,7 +34,7 @@ Die PIN für **Web-Setup** ist unabhängig vom OpenAI-Code. Die lokale Oberfläc
 
 Tippe oben auf die Titelleiste. Unter **Konto wechseln / abmelden** gibt es zwei Möglichkeiten. **Neues Konto per QR** entfernt die bisherige lokale Anmeldung und startet einen neuen Gerätecode. **Nur abmelden** entfernt die gespeicherte Anmeldung und die angezeigten Kontowerte. Vor der Auswahl führt **Zurueck** ohne Änderung zu den Einstellungen. Es gibt jeweils ein aktives Konto. Das bisherige Konto wird beim Wechsel auch dann entfernt, wenn die neue Browser-Anmeldung abbricht. Andere Geräte bleiben angemeldet.
 
-Nach einem erfolgreichen Login sollte in den Einstellungen **Anmeldung gespeichert** stehen. Nach einem Neustart verbindet sich DeskJockey mit dem WLAN und synchronisiert seine Uhr über 0.pool.ntp.org, 1.pool.ntp.org und 2.pool.ntp.org. Anschließend erneuert er die Sitzung und lädt die Limits. Bei **Speicherfehler** die Sitzung vor dem Ausschalten prüfen. Eine widerrufene oder abgelaufene Anmeldung kann einen neuen Gerätecode erfordern. Erneutes Speichern der WLAN-Konfiguration meldet das Konto ab.
+Nach einem erfolgreichen Login sollte in den Einstellungen **Anmeldung gespeichert** stehen. Nach einem Neustart verbindet sich DeskJockey mit dem WLAN und synchronisiert seine Uhr über 0.pool.ntp.org, 1.pool.ntp.org und 2.pool.ntp.org. Anschließend erneuert er die Sitzung und lädt die Limits. Bei **Speicherfehler** die Sitzung vor dem Ausschalten prüfen. Eine widerrufene oder abgelaufene Anmeldung kann einen neuen Gerätecode erfordern.
 
 ## Vier Seiten bedienen
 
