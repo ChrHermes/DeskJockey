@@ -1,0 +1,6 @@
+DeskJockey DJ-28 • Revision 2
+Erst die Passprobe im gleichen Material und Druckprofil wie zuvor drucken. Die Rückwand liegt bereits auf der Druckplatte. Maßstab 100 %, keine Stützen im Stiftkanal oder an der Feder. Freigängigkeit der Zunge nach dem Abkühlen prüfen.
+Spitze zuerst, Kopfvorsprung zur Tischfläche im montierten Zustand. Die kurze Probe ist am anderen Ende offen. Stift mehrfach einschieben und über die Griffmulde herausziehen. Bei Widerstand nicht mit Kraft drücken. Für den Vergleich auf Spiel quer zum Kanal und Auszugskraft achten.
+CAD-Sollmaße in mm
+Schaftführung 5,55 × 5,55 | Kopftasche 5,55 × 8,55 | Federengstelle 4,70
+Kopftiefe 12,85 und Kanaltiefe 90,8 unverändert. Die Front ist identisch zur ersten Version. Nur die Rückschale hat sich geändert. Die Passprobe ist kein Montageteil.
