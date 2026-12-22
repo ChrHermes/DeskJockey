@@ -1,0 +1,8 @@
+DeskJockey DJ-28 • R6 • Prototyp
+Front und Rückschale als Paar verwenden. Außen ca. 94 × 73 × 57,75 mm (B × H × T). Neue Bodenhöhe 5 mm tiefer als R5. Displayneigung 20°. STEP enthält beide Teile, STL in mm mit Außenseite unten. Vor Druck insbesondere die schrägen Kanäle in der Slicer-Vorschau kontrollieren. Stützen im Stiftkanal und an der Feder vermeiden.
+
+Front zum Einschmelzen mit Displayseite flach auflegen. Alle acht Achsen stehen dann vertikal. Die leere Front bestücken. Die vier kurzen Dome im 78 × 42 mm Lochbild sind für die Platine bestimmt. Die höheren Dome im 76 × 60,7 mm Lochbild sind für das Gehäuse bestimmt. Einsätze bündig zur jeweiligen Domfläche setzen.
+Platine – 4 × M3 × 4 × 5 mm (Gewinde × Länge × Außen-Ø), Bohrung Ø 4,65 × 5,2 mm inkl. Fase. M3 × 5 bei ca. 1,6 mm Platine.
+Gehäuse – 4 × M3 × 8 × 5 mm, Bohrung Ø 4,65 × 9,2 mm inkl. Fase. Durchgang Ø 3,5, Kopfkanal Ø 7,1. Vier M3 × 16 Vollgewinde, Zylinderkopf z. B. ISO 4762, Länge unter Kopf. 10 mm von der Kopfauflage bis zur Einsatzfläche, rechnerisch 6 mm Einschraubtiefe. M3 × 20 ohne Distanzstück zu lang.
+Nach Erkalten Platine in Gebrauchslage horizontal von hinten einsetzen und festschrauben. Schalen horizontal zusammenschieben. Oben von hinten, unten durch die Bodenöffnungen einschrauben. Gerät dafür anheben. Alle Schrauben senkrecht zur Displayfläche ausrichten. Schmaler langer 2,5-mm-Inbusschlüssel passend zum Schraubenkopf empfohlen. Der untere Werkzeugzugang liegt sehr flach zum Boden.
+CAD-Prüfung mit idealisierten Schrauben und Platinenumriss. Bestückte reale Platine, Stecker, Drucktoleranzen, Feder und Einschmelzpassung am Prototyp prüfen. Keine physische Erprobung.
