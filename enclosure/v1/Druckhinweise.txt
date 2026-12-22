@@ -1,9 +1,0 @@
-DeskJockey DJ-28 | Gehäuse mit seitlichem Stifteinschub | Maße in mm
-
-Zuerst DJ28-Passprobe.stl drucken. Sie enthält die rechten 41 mm der Rückwand inklusive Kopfaufnahme, Griffmulde und Federzunge. Die Spitze ragt am anderen Ende heraus. Kein zusätzliches Montageteil.
-Empfehlung für den X1C mit 0,4-mm-Düse und PETG HF – 0,16 mm Schichthöhe, 3 Wandlinien, wie geliefert flach auflegen. Kanal und Federbereich von Stützen freihalten. Brücken in der Slicer-Vorschau prüfen. Falls die Zunge am freien Ende hängt, Brückenrichtung längs des Stifts testen. Nach dem Abkühlen Fäden und Grate entfernen.
-Von vorn gesehen rechts einführen, Spitze zuerst, Kopfvorsprung zur Tischfläche. Über die rückseitige Mulde herausziehen. Bei Widerstand nicht mit Kraft drücken. Für die Rückschale dieselben Einstellungen verwenden.
-
-Auslegung für Schaft Ø5, Gesamtlänge 88, Kopf 8 hoch und ca. 5 dick. Schulterlänge am Foto auf ca. 12 geschätzt. Kopftasche 12,85 tief. Überstand bei 12 mm Schulter rechnerisch -0,85 mm (leicht versenkt). Schaftkanal 5,9 mit abgeschrägten Ecken, nutzbare Gesamttiefe 90,8. Engstelle an der Feder 4,77 (ca. 0,23 Vorspannweg bei Ø5). Die Klemmwirkung hängt von Druckmaß, Material und seitlichem Spiel ab. Die Passprobe prüft Kopf und Halt, die volle Einschublänge erst die Rückschale.
-
-DJ28-Gehaeuse.step enthält Front und Rückschale in Montageposition. Front gegenüber dem ursprünglichen Modell unverändert. Kein Taster. Noch kein physischer Probedruck.
